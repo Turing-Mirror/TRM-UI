@@ -146,7 +146,9 @@
       "show": "Afficher les détails",
       "hide": "Masquer les détails",
       "copy": "Copier l’erreur complète",
-      "copied": "Copié"
+      "copied": "Copié",
+      "steps": "Suivez ces étapes :",
+      "actionFailed": "Cette action n'a pas pu être effectuée. Suivez les étapes ci-dessus manuellement."
     },
     "hotkey": {
       "press": "Appuyez sur un raccourci",
@@ -511,7 +513,13 @@
       "noticeLink": "Incidents",
       "connected": "Appareil connecté",
       "template": "Modèle",
-      "panesNote": "Le changement d'onglet utilise la poussée ; le filtrage d'une même liste utilise la liste fluide."
+      "panesNote": "Le changement d'onglet utilise la poussée ; le filtrage d'une même liste utilise la liste fluide.",
+      "errTitle": "L’entraînement SoVITS n’a pas pu se terminer.",
+      "errCause": "La mémoire graphique est insuffisante et la taille de lot actuelle de 4 dépasse la capacité de cette carte graphique.",
+      "errStep1": "Passez la taille de lot de SoVITS à 2, puis soumettez à nouveau l’entraînement.",
+      "errStep2": "Fermez les jeux, lecteurs vidéo et autres logiciels qui utilisent simultanément la carte graphique.",
+      "errStep3": "Si l’échec persiste, copiez l’erreur complète et rejoignez le groupe communautaire sur la page Plus pour l’y envoyer.",
+      "errAction": "Modifier la taille de lot"
     },
     "set": {
       "tab": {

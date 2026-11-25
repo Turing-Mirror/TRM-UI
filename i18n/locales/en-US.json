@@ -146,7 +146,9 @@
       "show": "Show details",
       "hide": "Hide details",
       "copy": "Copy full error",
-      "copied": "Copied"
+      "copied": "Copied",
+      "steps": "Follow these steps:",
+      "actionFailed": "This action could not be completed. Follow the steps above manually."
     },
     "hotkey": {
       "press": "Press a shortcut",
@@ -511,7 +513,13 @@
       "noticeLink": "Issues",
       "connected": "Device connected",
       "template": "Template",
-      "panesNote": "Tabs switch with a push; filtering the same list uses a flow list."
+      "panesNote": "Tabs switch with a push; filtering the same list uses a flow list.",
+      "errTitle": "SoVITS training could not be completed.",
+      "errCause": "Insufficient graphics memory. The current batch size of 4 exceeds the capacity of this graphics card.",
+      "errStep1": "Change the SoVITS batch size to 2, then submit training again.",
+      "errStep2": "Close games, video players, and other applications that use the graphics card at the same time.",
+      "errStep3": "If it still fails, copy the full error, join the community group on the More page, and send it there.",
+      "errAction": "Change batch size"
     },
     "set": {
       "tab": {

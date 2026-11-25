@@ -146,7 +146,9 @@
       "show": "Ver detalles",
       "hide": "Ocultar detalles",
       "copy": "Copiar el error completo",
-      "copied": "Copiado"
+      "copied": "Copiado",
+      "steps": "Siga estos pasos:",
+      "actionFailed": "No se pudo completar esta acción. Siga los pasos anteriores manualmente."
     },
     "hotkey": {
       "press": "Pulse un atajo",
@@ -511,7 +513,13 @@
       "noticeLink": "Incidencias",
       "connected": "Dispositivo conectado",
       "template": "Plantilla",
-      "panesNote": "El cambio de pestaña usa el empuje; el filtrado de una misma lista usa la lista fluida."
+      "panesNote": "El cambio de pestaña usa el empuje; el filtrado de una misma lista usa la lista fluida.",
+      "errTitle": "No se pudo completar el entrenamiento de SoVITS.",
+      "errCause": "La memoria gráfica es insuficiente y el tamaño de lote actual de 4 supera la capacidad de esta tarjeta gráfica.",
+      "errStep1": "Cambie el tamaño de lote de SoVITS a 2 y vuelva a enviar el entrenamiento.",
+      "errStep2": "Cierre los juegos, reproductores de vídeo y demás programas que utilicen la tarjeta gráfica al mismo tiempo.",
+      "errStep3": "Si sigue fallando, copie el error completo, únase al grupo de la comunidad en la página Más y envíelo.",
+      "errAction": "Cambiar tamaño de lote"
     },
     "set": {
       "tab": {

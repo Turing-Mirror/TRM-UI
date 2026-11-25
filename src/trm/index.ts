@@ -94,6 +94,7 @@ export { Comments, Avatar, type CommentItem, type Verdict } from "./components/C
 export { Wizard, WizardPill, type WizardStep, type WizardNotice } from "./components/Wizard";
 export { Nudge } from "./components/Nudge";
 export { ErrorNote, splitErrorText } from "./components/ErrorNote";
+export type { ErrorNoteAction, ErrorNoteContent } from "./components/ErrorNote";
 export { Ring, type RingSegment } from "./components/Ring";
 export { useSnapDrag, type SnapPos } from "./lib/snapDrag";
 

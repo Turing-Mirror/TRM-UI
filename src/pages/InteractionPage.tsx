@@ -145,6 +145,15 @@ export function InteractionPage() {
           </Nudge>
         </div>
         <ErrorNote text={"Traceback (most recent call last):\n  File \"main.py\", line 12, in <module>\nValueError: sample rate 44100 is not supported"} action={{ label: t("demo.inter.fix"), run: () => undefined }} />
+        <ErrorNote
+          content={{
+            title: t("demo.inter.errTitle"),
+            cause: t("demo.inter.errCause"),
+            steps: [t("demo.inter.errStep1"), t("demo.inter.errStep2"), t("demo.inter.errStep3")],
+            detail: "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 326.00 MiB.",
+          }}
+          actions={[{ label: t("demo.inter.errAction"), run: () => undefined }]}
+        />
       </Block>
 
       <Block title={t("demo.inter.ring")}>
