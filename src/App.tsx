@@ -18,6 +18,7 @@ import {
   markReady,
   useMouseNav,
   HoverStyleProvider,
+  FadeOverflow,
   type IconName,
   type ThemeMode,
 } from "./trm";
@@ -186,6 +187,7 @@ function Shell() {
         </main>
       </div>
       <Notices />
+      <FadeOverflow />
     </div>
     </HoverStyleProvider>
   );

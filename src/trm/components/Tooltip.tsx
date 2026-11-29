@@ -24,7 +24,31 @@ const GAP = 9;
 const EDGE = 12;
 
 /** originX：问号中心相对提示框左边的距离。提示框从这一点长出来，收起时缩回这一点。 */
-type Pos = { left: number; top: number; below: boolean; originX: number };
+export type TipPos = { left: number; top: number; below: boolean; originX: number };
+type Pos = TipPos;
+
+/** 提示框的默认样式。截短文字的全文提示（FadeOverflow）用同一套。 */
+export const TIP_PANEL = [
+  "fixed z-[300] pointer-events-none max-w-[320px]",
+  "rounded-[var(--rs)] bg-[var(--surface)] px-3 py-2",
+  "shadow-[0_8px_24px_-10px_rgba(0,0,0,.45),inset_0_0_0_1px_var(--hairline)]",
+  // 字号比正文的辅助文字大一档：这是用户特地凑过去看的东西，
+  // 不该比他不看的说明文字还小。
+  "text-[13px] leading-[1.65] text-[var(--ink)] whitespace-pre-line",
+].join(" ");
+
+/**
+ * 按锚点和提示框的尺寸定位。默认放上面 —— 提示是对下面那一行的解释，
+ * 压在它自己讲的东西上面会挡住上下文。上面放不下才翻到下面。
+ */
+export function placeTip(a: DOMRect, b: DOMRect): TipPos {
+  const below = a.top - GAP - b.height < EDGE;
+  const top = Math.max(EDGE, Math.min(below ? a.bottom + GAP : a.top - GAP - b.height, window.innerHeight - b.height - EDGE));
+  // 水平居中对齐锚点，然后夹进窗口里。
+  const raw = a.left + a.width / 2 - b.width / 2;
+  const left = Math.min(Math.max(raw, EDGE), Math.max(EDGE, window.innerWidth - b.width - EDGE));
+  return { left, top, below, originX: a.left + a.width / 2 - left };
+}
 
 export function Tooltip({
   text,
@@ -61,17 +85,7 @@ export function Tooltip({
     const a = anchor.current?.getBoundingClientRect();
     const b = bubble.current?.getBoundingClientRect();
     if (!a || !b) return;
-    // 默认放上面 —— 提示是对下面那一行的解释，压在它自己讲的东西上面
-    // 会挡住上下文。上面放不下才翻到下面。
-    const below = a.top - GAP - b.height < EDGE;
-    const top = Math.max(EDGE, Math.min(below ? a.bottom + GAP : a.top - GAP - b.height, window.innerHeight - b.height - EDGE));
-    // 水平居中对齐锚点，然后夹进窗口里。
-    const raw = a.left + a.width / 2 - b.width / 2;
-    const left = Math.min(
-      Math.max(raw, EDGE),
-      Math.max(EDGE, window.innerWidth - b.width - EDGE),
-    );
-    setPos({ left, top, below, originX: a.left + a.width / 2 - left });
+    setPos(placeTip(a, b));
   }, []);
 
   // 先挂上去（不可见）量一次尺寸，再定位。直接用估算的高度会在长文案上偏。
@@ -149,14 +163,7 @@ export function Tooltip({
               // 退场那一小段只是在淡出，已经不算提示了。
               role={leaving ? undefined : "tooltip"}
               aria-hidden={leaving || undefined}
-              className={[(className ?? [
-                "fixed z-[300] pointer-events-none max-w-[320px]",
-                "rounded-[var(--rs)] bg-[var(--surface)] px-3 py-2",
-                "shadow-[0_8px_24px_-10px_rgba(0,0,0,.45),inset_0_0_0_1px_var(--hairline)]",
-                // 字号比正文的辅助文字大一档：这是用户特地凑过去看的东西，
-                // 不该比他不看的说明文字还小。
-                "text-[13px] leading-[1.65] text-[var(--ink)] whitespace-pre-line",
-              ].join(" ")), leaving ? "tooltip-out" : "tooltip-in"].join(" ")}
+              className={[className ?? TIP_PANEL, leaving ? "tooltip-out" : "tooltip-in"].join(" ")}
               style={{
                 left: pos?.left ?? -9999,
                 top: pos?.top ?? -9999,

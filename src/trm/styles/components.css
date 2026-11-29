@@ -118,6 +118,16 @@ html[data-input="pointer"] :focus-visible {
 .tooltip-in {
   animation: tooltip-in 0.2s var(--ease) both;
 }
+/* 单行文字放不下时末端渐隐，不用省略号；全文提示由 FadeOverflow 画。
+   不在层里：要压过 Tailwind 工具类层里 truncate 的 text-overflow: ellipsis。 */
+.truncate,
+[data-fade] {
+  text-overflow: clip;
+}
+[data-faded] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent);
+}
 @keyframes nudge-in {
   from {
     opacity: 0;

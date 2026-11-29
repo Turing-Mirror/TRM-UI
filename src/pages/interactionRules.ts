@@ -551,6 +551,32 @@ export const INTERACTION_RULES: Rule[] = [
     examples: [],
   },
   {
+    id: "fadeOverflow",
+    title: {
+      "zh-CN": "放不下的单行文字末端渐隐，悬停显示全文",
+      "zh-TW": "放不下的單行文字末端漸隱，懸停顯示全文",
+      "en-US": "Single-line text that does not fit fades out at the end and shows in full on hover",
+      "ja-JP": "収まらない一行の文字は末尾をフェードし、ホバーで全文を表示する",
+      "ko-KR": "다 들어가지 않는 한 줄 글자는 끝을 흐리게 하고 호버하면 전체를 보여 준다",
+      "fr-FR": "Un texte sur une ligne trop long s’estompe à la fin et s’affiche en entier au survol",
+      "es-ES": "El texto de una línea que no cabe se desvanece al final y se muestra completo al pasar el puntero",
+      "ru-RU": "Не помещающийся однострочный текст растворяется в конце и полностью показывается при наведении",
+    },
+    lead: [
+      {
+        "zh-CN": "换一种语言，同一位置的文字长度可能成倍增加。文字不得挤压相邻控件，也不使用省略号：保留能放下的字，末端渐隐，鼠标悬停时显示全文。在应用根部挂载一次 FadeOverflow，它会处理所有带 truncate 或 data-fade 的元素，仅在内容确实超出宽度时生效。",
+        "zh-TW": "換一種語言，同一位置的文字長度可能成倍增加。文字不得擠壓相鄰控制項，也不使用省略號：保留能放下的字，末端漸隱，滑鼠懸停時顯示全文。在應用程式根部掛載一次 FadeOverflow，它會處理所有帶 truncate 或 data-fade 的元素，僅在內容確實超出寬度時生效。",
+        "en-US": "In another language the same text can be twice as long. Text must not push neighbouring controls aside, and no ellipsis is used: the characters that fit stay visible, the end fades out, and hovering shows the full text. Mount FadeOverflow once at the root; it handles every element with truncate or data-fade and applies only when the content actually overflows.",
+        "ja-JP": "言語が変わると、同じ位置の文字が倍の長さになることがある。文字で隣の操作部品を押し出さず、省略記号も使わない。収まる文字は残して末尾をフェードし、ホバーすると全文を表示する。アプリの最上位に FadeOverflow を一度だけ配置すると、truncate または data-fade を持つ要素すべてを扱い、内容が実際にはみ出したときだけ適用される。",
+        "ko-KR": "언어가 바뀌면 같은 자리의 글자가 두 배로 길어질 수 있다. 글자가 옆 컨트롤을 밀어내지 않게 하고 말줄임표도 쓰지 않는다. 들어가는 글자는 그대로 두고 끝을 흐리게 하며, 호버하면 전체 글자를 보여 준다. 앱 최상위에 FadeOverflow를 한 번 두면 truncate 또는 data-fade가 있는 모든 요소를 처리하고, 내용이 실제로 넘칠 때만 적용된다.",
+        "fr-FR": "Dans une autre langue, le même texte peut doubler de longueur. Le texte ne doit pas repousser les commandes voisines et aucun point de suspension n’est utilisé : les caractères qui tiennent restent visibles, la fin s’estompe et le survol affiche le texte complet. FadeOverflow, monté une fois à la racine, traite chaque élément portant truncate ou data-fade et ne s’applique que si le contenu déborde réellement.",
+        "es-ES": "En otro idioma, el mismo texto puede duplicar su longitud. El texto no debe desplazar los controles vecinos y no se usan puntos suspensivos: los caracteres que caben siguen visibles, el final se desvanece y al pasar el puntero se muestra el texto completo. FadeOverflow se monta una vez en la raíz; trata todos los elementos con truncate o data-fade y solo actúa cuando el contenido realmente desborda.",
+        "ru-RU": "На другом языке тот же текст может стать вдвое длиннее. Текст не должен сдвигать соседние элементы управления, многоточие не используется: помещающиеся символы остаются видимыми, конец растворяется, а при наведении показывается полный текст. FadeOverflow подключается один раз в корне приложения, обрабатывает все элементы с truncate или data-fade и срабатывает только при реальном переполнении.",
+      },
+    ],
+    examples: [],
+  },
+  {
     id: "keepPanel",
     title: {
       "zh-CN": "切换内容时保留底板",
