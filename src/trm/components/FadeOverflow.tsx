@@ -22,6 +22,11 @@ import { TIP_PANEL, placeTip, type TipPos } from "./Tooltip";
 const SELECTOR = ".truncate, [data-fade]";
 /** 宽度计算有亚像素误差，差一像素以内不算超出。 */
 const SLACK = 1;
+/**
+ * DOM 变化后等这么久再统一量一遍，连续的变化只量一次。不用 requestAnimationFrame：
+ * 窗口最小化或被遮住时它不触发，换语言后的文字就一直没有标记。
+ */
+const SCAN_DELAY_MS = 30;
 /** 鼠标离开后提示多留一会儿，划过相邻元素时不至于闪。 */
 const LEAVE_MS = 100;
 
@@ -61,11 +66,11 @@ export function FadeOverflow() {
     const ro = new ResizeObserver((entries) => {
       for (const e of entries) mark(e.target as HTMLElement);
     });
-    let frame = 0;
+    let timer = 0;
     // 文字变了但元素尺寸没变（换语言、换内容）时 ResizeObserver 不会通知，
-    // 所以每次 DOM 变化后整体再量一遍；同一帧里的多次变化只量一次。
+    // 所以每次 DOM 变化后整体再量一遍。
     const scan = () => {
-      frame = 0;
+      timer = 0;
       for (const el of watched) {
         if (!el.isConnected) {
           ro.unobserve(el);
@@ -81,14 +86,14 @@ export function FadeOverflow() {
       });
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(scan);
+      if (!timer) timer = window.setTimeout(scan, SCAN_DELAY_MS);
     };
     scan();
     const mo = new MutationObserver(schedule);
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "data-fade"] });
     document.fonts?.addEventListener?.("loadingdone", schedule);
     return () => {
-      if (frame) cancelAnimationFrame(frame);
+      if (timer) window.clearTimeout(timer);
       mo.disconnect();
       ro.disconnect();
       document.fonts?.removeEventListener?.("loadingdone", schedule);
