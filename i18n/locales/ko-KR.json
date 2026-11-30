@@ -18,7 +18,21 @@
       "downloading": "다운로드 중…",
       "download": "다운로드",
       "background": "백그라운드에서 다운로드",
-      "expand": "다운로드 창 열기"
+      "expand": "다운로드 창 열기",
+      "cancel": "취소",
+      "cancelling": "취소 중",
+      "queued": "대기 중",
+      "done": "완료",
+      "failed": "다운로드 실패",
+      "cancelled": "취소됨",
+      "dismiss": "제거",
+      "clearFinished": "끝난 작업 지우기",
+      "openPage": "다운로드 페이지 열기",
+      "collapse": "접기",
+      "listTitle": "다운로드",
+      "listRunning": "{n}개 다운로드 중",
+      "listFailed": "실패한 다운로드가 있습니다",
+      "listDone": "다운로드가 완료되었습니다"
     },
     "crop": {
       "title": "커버 변경 및 자르기",

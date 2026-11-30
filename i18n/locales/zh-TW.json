@@ -18,7 +18,21 @@
       "downloading": "下載中…",
       "download": "下載",
       "background": "背景下載",
-      "expand": "展開下載視窗"
+      "expand": "展開下載視窗",
+      "cancel": "取消",
+      "cancelling": "正在取消",
+      "queued": "排隊中",
+      "done": "已完成",
+      "failed": "下載失敗",
+      "cancelled": "已取消",
+      "dismiss": "移除",
+      "clearFinished": "清除已結束的任務",
+      "openPage": "開啟下載頁",
+      "collapse": "收起",
+      "listTitle": "下載",
+      "listRunning": "{n} 項下載中",
+      "listFailed": "有下載失敗",
+      "listDone": "下載已完成"
     },
     "crop": {
       "title": "更換封面並裁剪",

@@ -18,7 +18,21 @@
       "downloading": "ダウンロード中…",
       "download": "ダウンロード",
       "background": "バックグラウンドでダウンロード",
-      "expand": "ダウンロード画面を開く"
+      "expand": "ダウンロード画面を開く",
+      "cancel": "キャンセル",
+      "cancelling": "キャンセル中",
+      "queued": "待機中",
+      "done": "完了",
+      "failed": "ダウンロードに失敗しました",
+      "cancelled": "キャンセルしました",
+      "dismiss": "削除",
+      "clearFinished": "終了したタスクを消去",
+      "openPage": "ダウンロードページを開く",
+      "collapse": "折りたたむ",
+      "listTitle": "ダウンロード",
+      "listRunning": "{n} 件ダウンロード中",
+      "listFailed": "失敗したダウンロードがあります",
+      "listDone": "ダウンロードが完了しました"
     },
     "crop": {
       "title": "カバーの変更と切り抜き",

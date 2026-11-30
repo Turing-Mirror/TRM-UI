@@ -18,7 +18,21 @@
       "downloading": "Téléchargement…",
       "download": "Télécharger",
       "background": "Télécharger en arrière-plan",
-      "expand": "Ouvrir la fenêtre de téléchargement"
+      "expand": "Ouvrir la fenêtre de téléchargement",
+      "cancel": "Annuler",
+      "cancelling": "Annulation",
+      "queued": "En attente",
+      "done": "Terminé",
+      "failed": "Échec du téléchargement",
+      "cancelled": "Annulé",
+      "dismiss": "Retirer",
+      "clearFinished": "Effacer les tâches terminées",
+      "openPage": "Ouvrir les téléchargements",
+      "collapse": "Réduire",
+      "listTitle": "Téléchargements",
+      "listRunning": "{n} en cours",
+      "listFailed": "Un téléchargement a échoué",
+      "listDone": "Téléchargements terminés"
     },
     "crop": {
       "title": "Changer et rogner la couverture",

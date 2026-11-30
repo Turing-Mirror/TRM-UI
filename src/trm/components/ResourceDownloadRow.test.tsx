@@ -34,3 +34,22 @@ it("keeps a single installed indicator and dispatches only the available action"
     view.unmount();
   }
 });
+
+it("turns the button into cancel while downloading when cancel is available", () => {
+  const cancel = vi.fn();
+  const view = mount(
+    <I18nScope value={{ locale: "en-US", setLocale: () => {}, ready: true }}>
+      <ResourceDownloadRow title="Example" downloading progress={{ done: 1, total: 10 }}
+        onCancel={cancel} onDownload={() => {}} onRemove={() => {}} />
+    </I18nScope>,
+  );
+  try {
+    const button = view.container.querySelector("button")!;
+    expect(button.textContent).toBe("Cancel");
+    expect(button.disabled).toBe(false);
+    act(() => { button.click(); });
+    expect(cancel).toHaveBeenCalledOnce();
+  } finally {
+    view.unmount();
+  }
+});

@@ -127,6 +127,7 @@ export {
 } from "./components/Workbench";
 export { ImageCropDialog, type ImageCropDialogProps } from "./components/ImageCropDialog";
 export { ResourceDownloadRow, type ResourceDownloadRowProps } from "./components/ResourceDownloadRow";
+export { DownloadList, type DownloadListItem, type DownloadListProps, type DownloadListStatus } from "./components/DownloadList";
 export { CatalogCover } from "./components/CatalogCover";
 export { ThumbImage } from "./components/ThumbImage";
 export { CoverPlaceholder } from "./components/CoverPlaceholder";

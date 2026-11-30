@@ -11,13 +11,16 @@ export type ResourceDownloadRowProps = {
   removing?: boolean;
   disabled?: boolean;
   progress?: { done?: number; total?: number; message?: string };
+  /** 下载中可取消时传入：按钮在下载中变为「取消」。 */
+  onCancel?: () => void;
+  cancelling?: boolean;
   onDownload: () => void;
   onRemove: () => void;
 };
 
 export function ResourceDownloadRow({
   title, description, detail, recommended, installed, downloading, removing,
-  disabled, progress, onDownload, onRemove,
+  disabled, progress, onCancel, cancelling, onDownload, onRemove,
 }: ResourceDownloadRowProps) {
   const { t } = useI18n();
   const pct = progress?.total && progress.total > 0
@@ -36,11 +39,17 @@ export function ResourceDownloadRow({
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {installed ? <span className="px-1 text-[13px] text-[var(--ink-muted)]">{t("ui.download.installed")}</span> : null}
-          <Btn className="min-w-[72px]" disabled={disabled || downloading || removing} onClick={installed ? onRemove : onDownload}>
-            {installed
-              ? t(removing ? "ui.download.removing" : "ui.download.remove")
-              : t(downloading ? "ui.download.downloading" : "ui.download.download")}
-          </Btn>
+          {downloading && onCancel && !installed ? (
+            <Btn className="min-w-[72px]" disabled={cancelling} onClick={onCancel}>
+              {t(cancelling ? "ui.download.cancelling" : "ui.download.cancel")}
+            </Btn>
+          ) : (
+            <Btn className="min-w-[72px]" disabled={disabled || downloading || removing} onClick={installed ? onRemove : onDownload}>
+              {installed
+                ? t(removing ? "ui.download.removing" : "ui.download.remove")
+                : t(downloading ? "ui.download.downloading" : "ui.download.download")}
+            </Btn>
+          )}
         </div>
       </div>
       {downloading && progress ? (

@@ -18,7 +18,21 @@
       "downloading": "Descargando…",
       "download": "Descargar",
       "background": "Descargar en segundo plano",
-      "expand": "Abrir ventana de descarga"
+      "expand": "Abrir ventana de descarga",
+      "cancel": "Cancelar",
+      "cancelling": "Cancelando",
+      "queued": "En cola",
+      "done": "Completada",
+      "failed": "Error en la descarga",
+      "cancelled": "Cancelada",
+      "dismiss": "Quitar",
+      "clearFinished": "Borrar las terminadas",
+      "openPage": "Abrir descargas",
+      "collapse": "Contraer",
+      "listTitle": "Descargas",
+      "listRunning": "{n} descargando",
+      "listFailed": "Una descarga ha fallado",
+      "listDone": "Descargas completadas"
     },
     "crop": {
       "title": "Cambiar y recortar la portada",

@@ -18,7 +18,21 @@
       "downloading": "Downloading…",
       "download": "Download",
       "background": "Download in background",
-      "expand": "Open download window"
+      "expand": "Open download window",
+      "cancel": "Cancel",
+      "cancelling": "Cancelling",
+      "queued": "Queued",
+      "done": "Completed",
+      "failed": "Download failed",
+      "cancelled": "Cancelled",
+      "dismiss": "Remove",
+      "clearFinished": "Clear finished",
+      "openPage": "Open downloads",
+      "collapse": "Collapse",
+      "listTitle": "Downloads",
+      "listRunning": "{n} downloading",
+      "listFailed": "A download failed",
+      "listDone": "Downloads completed"
     },
     "crop": {
       "title": "Change and crop the cover",

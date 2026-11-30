@@ -18,7 +18,21 @@
       "downloading": "下载中…",
       "download": "下载",
       "background": "后台下载",
-      "expand": "展开下载窗口"
+      "expand": "展开下载窗口",
+      "cancel": "取消",
+      "cancelling": "正在取消",
+      "queued": "排队中",
+      "done": "已完成",
+      "failed": "下载失败",
+      "cancelled": "已取消",
+      "dismiss": "移除",
+      "clearFinished": "清除已结束的任务",
+      "openPage": "打开下载页",
+      "collapse": "收起",
+      "listTitle": "下载",
+      "listRunning": "{n} 项下载中",
+      "listFailed": "有下载失败",
+      "listDone": "下载已完成"
     },
     "crop": {
       "title": "更换封面并裁剪",
