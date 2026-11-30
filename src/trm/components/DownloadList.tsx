@@ -31,6 +31,8 @@ export type DownloadListProps = {
   contained?: boolean;
   z?: number;
   slot?: number;
+  /** 小球离底边的距离，底部有控制条时调大。 */
+  bottom?: number;
 };
 
 const FINISHED: DownloadListStatus[] = ["done", "error", "cancelled"];
@@ -58,6 +60,7 @@ export function DownloadList({
   contained = true,
   z = 50,
   slot = 0,
+  bottom,
 }: DownloadListProps) {
   const { t } = useI18n();
   const running = items.filter(active);
@@ -92,6 +95,7 @@ export function DownloadList({
       contained={contained}
       z={z}
       slot={slot}
+      bottom={bottom}
       maxWidth={520}
       label={t("ui.download.listTitle")}
       orbLabel={t("ui.download.listTitle")}
