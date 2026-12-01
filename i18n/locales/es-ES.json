@@ -315,7 +315,9 @@
       "fields": "Campos",
       "list": "Filas de lista",
       "segment": "Control segmentado",
-      "segmentNote": "Haga clic en una opción o arrastre el deslizador para cambiar."
+      "segmentNote": "Haga clic en una opción o arrastre el deslizador para cambiar.",
+      "dial": "Navegación de dial",
+      "dialNote": "Deslice a la izquierda o a la derecha para cambiar de página. El elemento seleccionado permanece centrado."
     },
     "btn": {
       "quick": "Acción rápida",

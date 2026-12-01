@@ -13,6 +13,8 @@ import {
   Toggle,
   SearchBox,
   SegmentControl,
+  DialNav,
+  type DialItem,
   TextInput,
   TextArea,
   ChipInput,
@@ -24,6 +26,9 @@ import {
   useI18n,
   type Tone,
 } from "../trm";
+
+const DIAL_PAGES = ["overview", "components", "type", "color", "motion", "patterns", "text"] as const;
+type DialPage = (typeof DIAL_PAGES)[number];
 
 const CHIP_TONES: readonly Tone[] = ["muted", "ok", "warn", "accent", "danger"];
 const TONE_STATUS: Record<Tone, string> = {
@@ -70,6 +75,8 @@ export function ComponentsPage() {
   const [nativeCheck, setNativeCheck] = useState(true);
   const [searchFitQuery, setSearchFitQuery] = useState("");
   const [seg, setSeg] = useState<"a" | "b" | "c">("a");
+  const [dial, setDial] = useState<DialPage>("components");
+  const dialItems: DialItem<DialPage>[] = DIAL_PAGES.map((id) => ({ id, label: t(`nav.${id}`) }));
   const [expanded, setExpanded] = useState(false);
   const [notes, setNotes] = useState("");
   const [tags, setTags] = useState<string[]>([]);
@@ -304,6 +311,14 @@ export function ComponentsPage() {
               value={seg}
               onChange={setSeg}
             />
+          </div>
+        </Group>
+      </Block>
+
+      <Block title={t("demo.components.dial")} note={t("demo.components.dialNote")}>
+        <Group>
+          <div className="py-4 w-full max-w-[360px]">
+            <DialNav items={dialItems} value={dial} onChange={setDial} label={t("demo.components.dial")} hideOnKeyboard={false} />
           </div>
         </Group>
       </Block>

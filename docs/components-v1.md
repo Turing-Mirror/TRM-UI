@@ -200,6 +200,31 @@ npm pack
 新增内部类为 `.sidebar-head`、`.sidebar-brand`、`.sidebar-brand-text`、`.trm-switch`、`.trm-switch-track`。
 桌面窗口继续使用原有 `AppBar` 与 `.page-workspace`，默认行为不变。
 
+## 手机底部导航
+
+| 导出 | 参数 |
+| --- | --- |
+| `DialNav` / `DialItem` | `items: DialItem[]`（`id`、`label`、`badge?`、`disabled?`）、`value`、`onChange`、`onPreview?`、`label: string`、`hideOnKeyboard?`（默认开启）、`className?`。 |
+
+`DialNav` 是手机屏幕底部的转盘式页签导航，替代桌面顶部的分段页签。选中项的玻璃滑块固定在正中，整排页签在下面移动；离中心越远的页签越小、越淡，两端渐隐。
+
+- 拖动时页签跟手；松手后按甩出的速度停到最近的可用项，并在此时调用 `onChange`。拖动途中经过的项只通过 `onPreview` 告知，页面等松手再切换。
+- 拖出两端有阻力，松手弹回。点两侧可见的页签直接转到那一项；方向键、Home、End 与横向滚轮同样可用。
+- 拨过每一项时，支持振动的设备轻振一次；不支持的设备（例如 iOS）让滑块轻缩一下。
+- 弹簧参数与 `SegmentControl` 相同。每帧直接写样式，不经过 React。减少动态效果时直接到位。
+- 软键盘弹起时整条收起（`hideOnKeyboard={false}` 关闭）。
+
+放在页面纵向布局的最底部，底部安全区由组件自己留出：
+
+```tsx
+<div className="flex h-[100dvh] flex-col">
+  <main className="min-h-0 flex-1 overflow-auto">{page}</main>
+  <DialNav items={items} value={page} onChange={setPage} label={navLabel} />
+</div>
+```
+
+内部类为 `.dial-nav`、`.dial-view`、`.dial-thumb`、`.dial-glass`、`.dial-mask`、`.dial-track`、`.dial-item`、`.dial-label`、`.dial-badge`。
+
 ## 全高工作区
 
 ### 列表详情工作台

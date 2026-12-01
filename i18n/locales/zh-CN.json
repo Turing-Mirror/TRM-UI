@@ -315,7 +315,9 @@
       "fields": "设置项",
       "list": "列表",
       "segment": "分段控件",
-      "segmentNote": "点击选项或拖动滑块即可切换。"
+      "segmentNote": "点击选项或拖动滑块即可切换。",
+      "dial": "转盘导航",
+      "dialNote": "左右拨动切换页面，选中项始终居中。"
     },
     "btn": {
       "quick": "快速操作",

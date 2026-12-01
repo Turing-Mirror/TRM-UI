@@ -315,7 +315,9 @@
       "fields": "設定項",
       "list": "清單",
       "segment": "分段控制項",
-      "segmentNote": "點選選項或拖動滑塊即可切換。"
+      "segmentNote": "點選選項或拖動滑塊即可切換。",
+      "dial": "轉盤導覽",
+      "dialNote": "左右撥動切換頁面，選取項目始終置中。"
     },
     "btn": {
       "quick": "快速操作",

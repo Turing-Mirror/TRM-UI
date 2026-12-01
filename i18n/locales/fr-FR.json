@@ -315,7 +315,9 @@
       "fields": "Champs",
       "list": "Lignes de liste",
       "segment": "Contrôle segmenté",
-      "segmentNote": "Cliquez sur une option ou faites glisser le curseur pour changer."
+      "segmentNote": "Cliquez sur une option ou faites glisser le curseur pour changer.",
+      "dial": "Navigation à cadran",
+      "dialNote": "Balayez vers la gauche ou la droite pour changer de page. L’élément sélectionné reste centré."
     },
     "btn": {
       "quick": "Action rapide",

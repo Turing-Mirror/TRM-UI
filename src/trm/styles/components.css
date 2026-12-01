@@ -1328,3 +1328,101 @@ option {
   transform-origin: center;
   animation: trm-orb-spin 1.2s linear infinite;
 }
+
+/* 手机底部的转盘式页签导航（DialNav）。选中项的玻璃滑块固定在正中，整排页签在下面移动。
+   产品把它放在页面纵向布局的最底部；软键盘弹起时整条收起。 */
+.dial-nav {
+  flex: none;
+  padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+}
+.dial-nav[data-hidden] { display: none; }
+.dial-view {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dial-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.dial-thumb[data-moving] { will-change: width; }
+.dial-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+}
+.dial-thumb[data-tick] .dial-glass { animation: dial-tick 200ms var(--ease); }
+@keyframes dial-tick {
+  from { transform: scale(0.94); }
+  to { transform: scale(1); }
+}
+.dial-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+.dial-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.dial-track[data-moving] { will-change: transform; }
+.dial-item {
+  height: 100%;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transform-origin: center;
+  transition: color 200ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.dial-item[data-on],
+.dial-item[data-near] { color: var(--ink); }
+.dial-item:disabled {
+  color: color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  cursor: default;
+}
+.dial-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 9999px;
+}
+@media (hover: hover) {
+  .dial-item:not(:disabled):hover { color: var(--ink); }
+}
+.dial-label {
+  position: relative;
+  display: inline-block;
+}
+.dial-badge {
+  position: absolute;
+  top: -2px;
+  right: -8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-item { transition: none; }
+  .dial-thumb[data-tick] .dial-glass { animation: none; }
+}

@@ -315,7 +315,9 @@
       "fields": "Fields",
       "list": "List rows",
       "segment": "Segment control",
-      "segmentNote": "Click an option or drag the thumb to switch."
+      "segmentNote": "Click an option or drag the thumb to switch.",
+      "dial": "Dial navigation",
+      "dialNote": "Swipe left or right to switch pages. The selected item stays centered."
     },
     "btn": {
       "quick": "Quick action",

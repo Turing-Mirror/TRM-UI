@@ -18,6 +18,7 @@ export { BarChart, niceTick, type BarChartItem, type BarChartProps } from "./com
 export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDialog";
 export { RowGroup, Row, CenterPanel, type RowGroupProps, type RowProps, type CenterPanelProps } from "./components/rows";
 export { SegmentControl, type SegmentOption } from "./components/SegmentControl";
+export { DialNav, type DialItem } from "./components/DialNav";
 export { Tooltip } from "./components/Tooltip";
 export { FadeOverflow } from "./components/FadeOverflow";
 export { PageHost, PageActive, usePageActive, usePageLeave } from "./components/PageHost";
