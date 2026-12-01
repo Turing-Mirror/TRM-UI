@@ -239,6 +239,21 @@ npm pack
 
 内部类为 `.dial-nav`、`.dial-view`、`.dial-thumb`、`.dial-glass`、`.dial-mask`、`.dial-track`、`.dial-item`、`.dial-label`、`.dial-badge`。
 
+## 底部面板
+
+| 导出 | 参数 |
+| --- | --- |
+| `BottomSheet` / `BottomSheetProps` | `open`、`onClose`、`label: string`、`children`、`locked?`（为真时不能拖动或点遮罩关闭）。 |
+
+`Modal` 在窄屏（宽度小于 768 像素）自动改为底部面板，内容与调用方式不变，`ConfirmDialog` 等基于 `Modal` 的弹窗一并生效。需要始终从底部升起的面板（例如手机上的选项列表、路由选择）直接用 `BottomSheet`；宽屏下它以最大 560 像素宽居中贴底。
+
+- 顶部拖动条可按住下拉：面板跟手；拉过面板高度的四分之一或快速下甩即关闭，否则弹回；上拉有阻力。
+- 点遮罩或按 Esc 关闭，焦点在面板内循环，关闭后回到原处。
+- 最大高度为可视区的 85%，内容在面板内滚动；底部留出安全区。
+- 升起与收起都是过渡，拖到一半松手从当前位置继续。减少动态效果时直接到位。
+
+内部类为 `.sheet-scrim`、`.sheet`、`.sheet-grip`、`.sheet-handle`、`.sheet-body`。
+
 ## 全高工作区
 
 ### 列表详情工作台

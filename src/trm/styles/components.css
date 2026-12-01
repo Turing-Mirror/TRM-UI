@@ -1451,3 +1451,60 @@ option {
   .dial-item { transition: none; }
   .dial-thumb[data-tick] .dial-glass { animation: none; }
 }
+
+/* 底部面板（BottomSheet，手机窄屏的 Modal）。升起与收起都用过渡，拖到一半松手从当前位置接着走。 */
+.sheet-scrim {
+  background: transparent;
+  transition: background-color var(--out-ms) var(--ease-soft);
+}
+.sheet-scrim[data-shown] {
+  background: var(--scrim);
+  transition-duration: 300ms;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  max-height: 85dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
+  border-radius: calc(var(--r) + 4px) calc(var(--r) + 4px) 0 0;
+  box-shadow: var(--pop-shadow);
+  outline: none;
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--out-ms) var(--ease-nav);
+}
+.sheet[data-shown] {
+  transform: none;
+  transition-duration: 420ms;
+}
+.sheet[data-dragging] { transition: none; }
+.sheet-grip {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+  touch-action: none;
+  cursor: grab;
+}
+.sheet[data-dragging] .sheet-grip { cursor: grabbing; }
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .sheet[data-shown], .sheet-scrim, .sheet-scrim[data-shown] { transition-duration: 0ms; }
+}

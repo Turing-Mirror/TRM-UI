@@ -19,6 +19,7 @@ export { ConfirmDialog, type ConfirmDialogProps } from "./components/ConfirmDial
 export { RowGroup, Row, CenterPanel, type RowGroupProps, type RowProps, type CenterPanelProps } from "./components/rows";
 export { SegmentControl, type SegmentOption } from "./components/SegmentControl";
 export { DialNav, type DialItem } from "./components/DialNav";
+export { BottomSheet, type BottomSheetProps } from "./components/Sheet";
 export { Tooltip } from "./components/Tooltip";
 export { FadeOverflow } from "./components/FadeOverflow";
 export { PageHost, PageActive, usePageActive, usePageLeave } from "./components/PageHost";

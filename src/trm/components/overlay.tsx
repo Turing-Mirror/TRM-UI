@@ -5,6 +5,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalKeys } from "../hooks/useModalKeys";
+import { useViewport } from "../lib/viewport";
+import { SheetBody } from "./Sheet";
 
 /** 浮层收起的时长，与 index.css 的 --out-ms 一致（.pop-out、.fade-out、.drawer-out、.menu-out 都用它）。 */
 export const OUT_MS = 260;
@@ -31,14 +33,22 @@ export function useLatest<T>(value: T | null | undefined): T | null | undefined 
   return value ?? last.current;
 }
 
-/** 居中弹窗。点遮罩或按 Esc 关闭。 */
+/** 居中弹窗，手机窄屏改为底部面板。点遮罩或按 Esc 关闭。 */
 export function Modal({ open, onClose, children, width = 560, label }: { open: boolean; onClose: () => void; children: ReactNode; width?: number; label: string }) {
   const { mounted, leaving } = usePresence(open);
+  // 手机窄屏改为底部面板，内容不变。
+  const narrow = useViewport().size === "narrow";
   if (!mounted) return null;
   return createPortal(
-    <ModalBody onClose={onClose} width={width} label={label} leaving={leaving}>
-      {children}
-    </ModalBody>,
+    narrow ? (
+      <SheetBody onClose={onClose} label={label} leaving={leaving}>
+        {children}
+      </SheetBody>
+    ) : (
+      <ModalBody onClose={onClose} width={width} label={label} leaving={leaving}>
+        {children}
+      </ModalBody>
+    ),
     document.body,
   );
 }
