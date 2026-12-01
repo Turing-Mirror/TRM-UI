@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useKeyboardOpen } from "../lib/viewport";
 
 export type DialItem<T extends string> = {
@@ -70,29 +70,35 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
   useLayoutEffect(() => {
     sim.current?.target(value);
   }, [value]);
+  const itemsKey = items.map((it) => it.id).join("\0");
   useEffect(() => {
     const view = viewRef.current;
     if (!view || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => sim.current?.settle());
     ro.observe(view);
     for (const el of btnRefs.current.values()) ro.observe(el);
+    sim.current?.settle();
     return () => ro.disconnect();
-  }, [items.length]);
+  }, [itemsKey]);
 
-  const drag = useRef<{ id: number; moved: boolean; px: number; t: number } | null>(null);
+  const drag = useRef<{ id: number; moved: boolean; px: number } | null>(null);
   const suppressClick = useRef(false);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     suppressClick.current = false;
     if (e.button !== 0 || (e.pointerType === "touch" && !e.isPrimary)) return;
-    drag.current = { id: e.pointerId, moved: false, px: e.clientX, t: e.timeStamp };
+    drag.current = { id: e.pointerId, moved: false, px: e.clientX };
     sim.current?.grab(e.clientX, e.timeStamp);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     if (!d.moved && Math.abs(e.clientX - d.px) < TAP_SLOP) return;
-    if (!d.moved) e.currentTarget.setPointerCapture(e.pointerId);
+    if (!d.moved) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* 合成事件没有真实指针 */ }
+      // 跨过点按阈值这一帧重新取锚点，开始跟手时不跳。
+      sim.current?.grab(e.clientX, e.timeStamp);
+    }
     d.moved = true;
     sim.current?.move(e.clientX, e.timeStamp);
   };
@@ -100,8 +106,8 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
-    // 拖过之后紧跟的 click 不算点击；按得太久也不算。
-    suppressClick.current = d.moved || e.timeStamp - d.t > TAP_MS;
+    // 拖过之后紧跟的 click 不算点击。按得久的静止点按仍算点击。
+    suppressClick.current = d.moved;
     sim.current?.release(e.timeStamp, d.moved);
   };
 
@@ -124,22 +130,32 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
       : e.key === "ArrowRight" ? step(1)
       : e.key === "ArrowLeft" ? step(-1)
       : null;
-    if (!id) return;
+    if (!id || id === latest.current.value) return;
     e.preventDefault();
-    btnRefs.current.get(id)?.focus();
+    btnRefs.current.get(id)?.focus({ preventScroll: true });
     onChange(id);
   };
 
-  const wheel = useRef(0);
-  const onWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
-    const dx = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
-    if (!dx) return;
-    wheel.current += dx;
-    if (Math.abs(wheel.current) < WHEEL_STEP) return;
-    const id = step(Math.sign(wheel.current));
-    wheel.current = 0;
-    if (id && id !== value) onChange(id);
-  };
+  // 横向滚轮与触控板：原生非被动监听，吃掉横滑，免得触发浏览器后退。
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    let acc = 0;
+    const onWheel = (e: WheelEvent) => {
+      const dx = Math.abs(e.deltaX) >= Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault();
+      acc += dx;
+      if (Math.abs(acc) < WHEEL_STEP) return;
+      const id = stepRef.current(Math.sign(acc));
+      acc = 0;
+      if (id && id !== latest.current.value) latest.current.onChange(id);
+    };
+    view.addEventListener("wheel", onWheel, { passive: false });
+    return () => view.removeEventListener("wheel", onWheel);
+  }, []);
 
   const selectedIndex = items.findIndex((it) => it.id === value);
 
@@ -152,13 +168,12 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
         onPointerMove={onPointerMove}
         onPointerUp={finish}
         onPointerCancel={finish}
-        onWheel={onWheel}
       >
         <span ref={thumbRef} aria-hidden className="dial-thumb">
           <span className="seg-glass dial-glass" />
         </span>
         <div className="dial-mask">
-          <div ref={trackRef} role="tablist" aria-orientation="horizontal" className="dial-track">
+          <div ref={trackRef} role="tablist" aria-label={label} aria-orientation="horizontal" className="dial-track">
             {items.map((it, i) => {
               const on = it.id === value;
               return (
@@ -186,7 +201,7 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
                 >
                   <span className="dial-label">
                     {it.label}
-                    {it.badge ? <span className="dial-badge" /> : null}
+                    {it.badge ? <span aria-hidden className="dial-badge" /> : null}
                   </span>
                 </button>
               );
@@ -198,17 +213,19 @@ export function DialNav<T extends string>({ items, value, onChange, onPreview, l
   );
 }
 
-/** 点按与拖动的分界：移动不到这么多像素、按下不到这么久，算一次点击。 */
+/** 点按与拖动的分界：移动不到这么多像素算一次点击。 */
 const TAP_SLOP = 8;
-const TAP_MS = 250;
 /** 滚轮或触控板横向累计这么多像素翻一项。 */
 const WHEEL_STEP = 60;
 /** 与 SegmentControl 一致的弹簧、松手预判与拖出两端的阻力。 */
 const SPRING = { k: 420, zeta: 0.74 };
 const PROJECT = 0.16;
 const RUBBER = 0.32;
+/** 估算松手速度用的时间窗口（毫秒）与弹簧初速度上限（像素每秒）。 */
+const SAMPLE_MS = 90;
+const V_MAX = 1400;
 /** 离中心最远处的缩放与不透明度。 */
-const FAR = { scale: 0.88, opacity: 0.45 };
+const FAR = { scale: 0.88, opacity: 0.6 };
 
 type Slot = { id: string; c: number; w: number; disabled: boolean; el: HTMLButtonElement | null };
 type Geometry = { half: number; slots: Slot[] };
@@ -216,9 +233,12 @@ type Frame = { o: number; w: number; moving: boolean; geo: Geometry; near: strin
 
 function paintDial(f: Frame, track: HTMLElement | null, thumb: HTMLElement | null) {
   if (!track || !thumb) return;
-  const o = f.moving ? f.o : Math.round(f.o);
+  // 静止时按设备像素对齐，并退回 translateX，文字不发糊。
+  const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+  const snap = (v: number) => Math.round(v * dpr) / dpr;
+  const o = f.moving ? f.o : snap(f.o);
   track.style.transform = f.moving ? `translate3d(${o}px, 0, 0)` : `translateX(${o}px)`;
-  const w = f.moving ? f.w : Math.round(f.w);
+  const w = f.moving ? f.w : snap(f.w);
   thumb.style.width = `${w}px`;
   thumb.style.opacity = w > 0 ? "1" : "0";
   if (f.moving) track.setAttribute("data-moving", "");
@@ -244,11 +264,17 @@ function tickFeedback(thumb: HTMLElement | null) {
       // 没有用户手势时部分浏览器会抛错，退回到视觉刻度。
     }
   }
-  if (!thumb) return;
-  thumb.removeAttribute("data-tick");
-  void thumb.offsetWidth;
-  thumb.setAttribute("data-tick", "");
+  const glass = thumb?.firstElementChild as HTMLElement | null;
+  if (!glass || typeof glass.animate !== "function") return;
+  if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  glass.animate(
+    [{ transform: "scale(1)" }, { transform: "scale(0.94)", offset: 0.35 }, { transform: "scale(1)" }],
+    { duration: TICK_MS, easing: "ease-out" },
+  );
 }
+
+/** 视觉刻度的时长。 */
+const TICK_MS = 100;
 
 /**
  * 转盘的运动：整排页签的偏移 o 与滑块宽度 w 各是一个弹簧。
@@ -264,7 +290,7 @@ class Dial {
   private goal: string | null = null;
   private held = false;
   private grabAt = { px: 0, o: 0 };
-  private samples: { x: number; t: number }[] = [];
+  private samples: { o: number; t: number }[] = [];
   private raf = 0;
   private last = 0;
   private placed = false;
@@ -325,7 +351,7 @@ class Dial {
     this.held = true;
     this.geo = this.io.measure();
     this.grabAt = { px, o: this.o };
-    this.samples = [{ x: px, t }];
+    this.samples = [{ o: this.o, t }];
     this.v = 0;
   }
 
@@ -341,8 +367,8 @@ class Dial {
     if (o < min) o = min + (o - min) * RUBBER;
     this.o = o;
     this.tw = widthAt(slots, half - o) ?? this.tw;
-    this.samples.push({ x: px, t });
-    if (this.samples.length > 6) this.samples.shift();
+    this.samples.push({ o, t });
+    while (this.samples.length > 2 && t - this.samples[0].t > SAMPLE_MS) this.samples.shift();
     const near = nearest(slots, half - o);
     if (near && near.id !== this.near) {
       this.near = near.id;
@@ -361,16 +387,18 @@ class Dial {
     }
     const a = this.samples[0];
     const b = this.samples[this.samples.length - 1];
-    const dt = Math.max(1, (b?.t ?? t) - (a?.t ?? t)) / 1000;
+    const dt = Math.max(8, (b?.t ?? t) - (a?.t ?? t)) / 1000;
     const stale = t - (b?.t ?? t) > 80;
-    this.v = stale || !a || !b ? 0 : (b.x - a.x) / dt;
-    const pick = nearest(this.geo.slots, this.geo.half - (this.o + this.v * PROJECT));
+    const raw = stale || !a || !b ? 0 : (b.o - a.o) / dt;
+    const pick = nearest(this.geo.slots, this.geo.half - (this.o + raw * PROJECT));
+    // 预判用原始速度；交给弹簧的初速度限幅，快甩时不冲过头。
+    this.v = Math.max(-V_MAX, Math.min(V_MAX, raw));
     if (!pick) return;
     this.goal = pick.id;
     this.to = this.geo.half - pick.c;
     this.tw = pick.w;
-    this.near = pick.id;
     if (this.reduce) {
+      this.near = pick.id;
       this.o = this.to;
       this.w = this.tw;
       this.v = this.vw = 0;
@@ -412,6 +440,12 @@ class Dial {
     const a = -SPRING.k * (this.o - this.to) - c * this.v;
     this.v += a * dt;
     this.o += this.v * dt;
+    // 松手后滑过的每一项也亮一下、给一次刻度。
+    const pass = nearest(this.geo.slots, this.geo.half - this.o);
+    if (pass && pass.id !== this.near) {
+      this.near = pass.id;
+      this.io.tick();
+    }
   }
 
   private draw(moving: boolean) {

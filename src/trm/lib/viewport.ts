@@ -78,3 +78,36 @@ export function useKeyboardOpen(enabled = true) {
   }, [enabled]);
   return enabled && open;
 }
+
+export type VisualBox = { top: number; height: number; keyboard: boolean };
+
+/**
+ * 可视区的位置与高度。iOS 和部分安卓浏览器弹出软键盘时只缩可视区、不缩布局，
+ * 贴底的浮层要按它定位才不会被键盘盖住。
+ */
+export function useVisualViewport(active = true): VisualBox | null {
+  const [box, setBox] = useState<VisualBox | null>(null);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!active || !vv) return;
+    let tall = 0;
+    let wide = 0;
+    const update = () => {
+      if (window.innerWidth !== wide) {
+        wide = window.innerWidth;
+        tall = 0;
+      }
+      tall = Math.max(tall, vv.height, window.innerHeight);
+      const next = { top: Math.round(vv.offsetTop), height: Math.round(vv.height), keyboard: vv.height < tall * KEYBOARD_RATIO };
+      setBox((prev) => (prev && prev.top === next.top && prev.height === next.height && prev.keyboard === next.keyboard ? prev : next));
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, [active]);
+  return active ? box : null;
+}

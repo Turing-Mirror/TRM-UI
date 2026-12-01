@@ -42,14 +42,15 @@ describe("BottomSheet", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
     expect(sheet.hasAttribute("data-shown")).toBe(true);
     expect(sheet.textContent).toContain("内容");
-    act(() => document.querySelector(".sheet-scrim")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    act(() => document.querySelector<HTMLElement>(".sheet-scrim")!.click());
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("拖动跟手，拉得不够远慢慢松手会弹回", () => {
     const { onClose, sheet, grip } = setup();
     pointer(grip, "pointerdown", 100);
-    pointer(grip, "pointermove", 140);
+    pointer(grip, "pointermove", 110);
+    pointer(grip, "pointermove", 150);
     expect(sheet.style.transform).toBe("translate3d(0, 40px, 0)");
     expect(sheet.hasAttribute("data-dragging")).toBe(true);
     pointer(grip, "pointerup", 140, 200);
@@ -61,6 +62,7 @@ describe("BottomSheet", () => {
   it("拉过四分之一高度松手关闭", () => {
     const { onClose, grip } = setup();
     pointer(grip, "pointerdown", 100);
+    pointer(grip, "pointermove", 110);
     pointer(grip, "pointermove", 160);
     pointer(grip, "pointermove", 220);
     pointer(grip, "pointerup", 220, 200);
@@ -76,11 +78,16 @@ describe("BottomSheet", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("往上拉有阻力", () => {
+  it("往上拉有阻力，抬起高度有上限", () => {
     const { sheet, grip } = setup();
     pointer(grip, "pointerdown", 200);
-    pointer(grip, "pointermove", 100);
-    expect(sheet.style.transform).toBe("translate3d(0, -20px, 0)");
+    pointer(grip, "pointermove", 190);
+    pointer(grip, "pointermove", 90);
+    const lift = Number(/, (-?[\d.]+)px/.exec(sheet.style.transform)![1]);
+    expect(lift).toBeLessThan(0);
+    expect(lift).toBeGreaterThan(-20);
+    pointer(grip, "pointermove", -2000);
+    expect(Number(/, (-?[\d.]+)px/.exec(sheet.style.transform)![1])).toBeGreaterThanOrEqual(-48);
   });
 
   it("锁定时不能拖动或点遮罩关闭", () => {
@@ -88,7 +95,7 @@ describe("BottomSheet", () => {
     pointer(grip, "pointerdown", 100);
     pointer(grip, "pointermove", 300);
     expect(sheet.style.transform).toBe("");
-    act(() => document.querySelector(".sheet-scrim")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+    act(() => document.querySelector<HTMLElement>(".sheet-scrim")!.click());
     expect(onClose).not.toHaveBeenCalled();
   });
 });

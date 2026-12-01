@@ -1365,6 +1365,7 @@ option {
   position: relative;
   height: 44px;
   overflow: hidden;
+  overflow: clip;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--ink) 5%, transparent);
   touch-action: none;
@@ -1381,22 +1382,16 @@ option {
   transform: translateX(-50%);
   pointer-events: none;
 }
-.dial-thumb[data-moving] { will-change: width; }
 .dial-glass {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
 }
-.dial-thumb[data-tick] .dial-glass { animation: dial-tick 200ms var(--ease); }
-@keyframes dial-tick {
-  from { transform: scale(0.94); }
-  to { transform: scale(1); }
-}
 .dial-mask {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
 }
 .dial-track {
   position: absolute;
@@ -1409,6 +1404,7 @@ option {
 }
 .dial-track[data-moving] { will-change: transform; }
 .dial-item {
+  min-width: 56px;
   height: 100%;
   padding: 0 16px;
   border: 0;
@@ -1449,25 +1445,31 @@ option {
 }
 @media (prefers-reduced-motion: reduce) {
   .dial-item { transition: none; }
-  .dial-thumb[data-tick] .dial-glass { animation: none; }
 }
 
-/* 底部面板（BottomSheet，手机窄屏的 Modal）。升起与收起都用过渡，拖到一半松手从当前位置接着走。 */
+/* 底部面板（BottomSheet，手机窄屏的 Modal）。升起、弹回、收起都用过渡，拖到一半松手从当前位置接着走。 */
+.sheet-root[data-leaving] { pointer-events: none; }
 .sheet-scrim {
-  background: transparent;
-  transition: background-color var(--out-ms) var(--ease-soft);
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  touch-action: none;
+  overscroll-behavior: contain;
+  transition: opacity var(--out-ms) var(--ease-soft);
 }
 .sheet-scrim[data-shown] {
-  background: var(--scrim);
+  opacity: 1;
   transition-duration: 300ms;
 }
+.sheet-scrim[data-dragging] { transition: none; }
 .sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   max-width: 560px;
-  max-height: 85dvh;
+  max-height: min(85dvh, calc(100% - 24px));
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -1477,33 +1479,52 @@ option {
   box-shadow: var(--pop-shadow);
   outline: none;
   transform: translate3d(0, 100%, 0);
-  transition: transform var(--out-ms) var(--ease-nav);
+  transition: transform var(--out-ms) var(--ease);
+}
+/* 往上拉时面板下方的同色裙边，不露出遮罩。 */
+.sheet::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: var(--surface);
+  pointer-events: none;
 }
 .sheet[data-shown] {
   transform: none;
-  transition-duration: 420ms;
+  transition: transform 420ms var(--ease-nav);
 }
 .sheet[data-dragging] { transition: none; }
+.sheet-root[data-kb] .sheet { padding-bottom: 0; }
 .sheet-grip {
   flex: none;
   display: flex;
   justify-content: center;
-  padding: 10px 0;
+  padding: 14px 0;
   touch-action: none;
   cursor: grab;
 }
 .sheet[data-dragging] .sheet-grip { cursor: grabbing; }
+.sheet-grip[data-locked] {
+  cursor: default;
+  pointer-events: none;
+}
 .sheet-handle {
   width: 36px;
   height: 4px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: opacity 200ms var(--ease);
 }
+.sheet-grip[data-locked] .sheet-handle { opacity: 0; }
 .sheet-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .sheet[data-shown], .sheet-scrim, .sheet-scrim[data-shown] { transition-duration: 0ms; }

@@ -1,13 +1,14 @@
 /**
  * 底部面板：手机上代替居中弹窗和下拉列表。
  *
- * 从屏幕底部升起，顶部有一条拖动条。按住拖动条或面板顶部往下拉，面板跟手；
- * 松手时拉过面板高度的四分之一，或往下甩得够快，就关闭，否则弹回。往上拉有阻力。
- * 点遮罩或按 Esc 关闭。动画都用 CSS 过渡，拖到一半松手也能从当前位置接着走。
+ * 从屏幕底部升起。按住顶部拖动条，或在内容已滚到顶时往下拉，面板跟手，遮罩随之变淡；
+ * 松手时拉过面板高度的四分之一或往下甩得够快就关闭，否则快速弹回。往上拉有渐近上限的阻力，
+ * 面板下方有同色裙边，不会露出缝。点遮罩或按 Esc 关闭。软键盘弹起时面板贴在键盘上方。
  */
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useModalKeys } from "../hooks/useModalKeys";
+import { useVisualViewport } from "../lib/viewport";
 import { OUT_MS, usePresence } from "./overlay";
 
 export type BottomSheetProps = {
@@ -16,7 +17,7 @@ export type BottomSheetProps = {
   /** 读屏用的名称。 */
   label: string;
   children: ReactNode;
-  /** 关掉后不能拖动和点遮罩关闭（例如正在提交）。 */
+  /** 为真时不能拖动、点遮罩或按 Esc 关闭（例如正在提交）。 */
   locked?: boolean;
 };
 
@@ -35,10 +36,16 @@ export function BottomSheet({ open, onClose, label, children, locked = false }: 
 const CLOSE_RATIO = 0.25;
 /** 往下甩的速度超过这个值（像素每毫秒）松手就关闭。 */
 const FLING = 0.5;
-/** 往上拉的阻力。 */
+/** 往上拉：初始阻力与最多能抬起的高度。 */
 const RUBBER = 0.2;
+const LIFT_MAX = 48;
 /** 按下后移动超过这么多像素才算拖动。 */
 const SLOP = 6;
+/** 弹回用时；甩动关闭时剩余路程的用时范围。 */
+const SNAP_MS = 200;
+const FLING_MS = { min: 100, max: 200 };
+
+type Drag = { y: number; dy: number; moved: boolean; fromBody: boolean; samples: { y: number; t: number }[] };
 
 export function SheetBody({ onClose, label, leaving, locked = false, children }: {
   onClose: () => void;
@@ -48,72 +55,160 @@ export function SheetBody({ onClose, label, leaving, locked = false, children }:
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
-  const drag = useRef<{ id: number; y: number; t: number; dy: number; moved: boolean; samples: { y: number; t: number }[] } | null>(null);
+  const drag = useRef<(Drag & { id: number }) | null>(null);
   const latest = useRef({ onClose, locked });
   latest.current = { onClose, locked };
+  const box = useVisualViewport(!leaving);
   useModalKeys(!leaving, ref, { onEscape: () => { if (!latest.current.locked) latest.current.onClose(); } });
 
-  // 先以收起的位置画一帧，下一帧再升起，入场才有过渡。
-  useLayoutEffect(() => {
-    const id = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(id);
+  // 先以收起的位置画出来，隔两帧再升起，入场一定有过渡。
+  useEffect(() => {
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setShown(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
   }, []);
 
-  useEffect(() => {
+  // 退场时 data-shown 已撤掉，再清掉跟手位置，收起从当前位置接着往下走。
+  useLayoutEffect(() => {
     if (!leaving) return;
-    const el = ref.current;
-    if (el) el.style.transform = "";
+    if (ref.current) ref.current.style.transform = "";
+    if (scrimRef.current) scrimRef.current.style.opacity = "";
   }, [leaving]);
 
   const close = () => {
     if (!latest.current.locked) latest.current.onClose();
   };
 
-  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (leaving || locked || e.button !== 0 || !e.isPrimary) return;
-    drag.current = { id: e.pointerId, y: e.clientY, t: e.timeStamp, dy: 0, moved: false, samples: [{ y: e.clientY, t: e.timeStamp }] };
-  };
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
+  const start = (y: number, t: number, fromBody: boolean): Drag => ({ y, dy: 0, moved: false, fromBody, samples: [{ y, t }] });
+
+  /** 跟手。返回是否已进入拖动。 */
+  const follow = (d: Drag, y: number, t: number) => {
     const el = ref.current;
-    if (!d || d.id !== e.pointerId || !el) return;
-    const raw = e.clientY - d.y;
-    if (!d.moved && Math.abs(raw) < SLOP) return;
+    if (!el) return false;
+    const raw = y - d.y;
     if (!d.moved) {
+      if (Math.abs(raw) < SLOP) return false;
+      // 从内容区接管只认往下拉；换锚点，免得跨过阈值那一帧跳一下。
+      if (d.fromBody && raw < 0) return false;
       d.moved = true;
-      e.currentTarget.setPointerCapture(e.pointerId);
+      d.y = y;
       el.setAttribute("data-dragging", "");
+      scrimRef.current?.setAttribute("data-dragging", "");
+      return true;
     }
-    d.dy = raw >= 0 ? raw : raw * RUBBER;
-    d.samples.push({ y: e.clientY, t: e.timeStamp });
-    if (d.samples.length > 5) d.samples.shift();
+    const dy = y - d.y;
+    d.dy = dy >= 0 ? dy : d.fromBody ? 0 : -LIFT_MAX * (1 - Math.exp((dy * RUBBER) / LIFT_MAX));
+    d.samples.push({ y, t });
+    while (d.samples.length > 2 && t - d.samples[0].t > 90) d.samples.shift();
     el.style.transform = `translate3d(0, ${d.dy}px, 0)`;
+    const scrim = scrimRef.current;
+    if (scrim) scrim.style.opacity = String(Math.max(0, 1 - Math.max(0, d.dy) / (el.offsetHeight || 1)));
+    return true;
   };
-  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
+
+  const settle = (d: Drag, t: number) => {
     const el = ref.current;
-    if (!d || d.id !== e.pointerId || !el) return;
-    drag.current = null;
-    if (!d.moved) return;
+    const scrim = scrimRef.current;
+    if (!el || !d.moved) return;
     el.removeAttribute("data-dragging");
+    scrim?.removeAttribute("data-dragging");
     const a = d.samples[0];
     const b = d.samples[d.samples.length - 1];
-    const fresh = e.timeStamp - b.t <= 80;
-    const velocity = fresh ? (b.y - a.y) / Math.max(1, b.t - a.t) : 0;
+    const fresh = t - b.t <= 80;
+    const velocity = fresh ? (b.y - a.y) / Math.max(8, b.t - a.t) : 0;
     const height = el.offsetHeight || 1;
     if (d.dy > height * CLOSE_RATIO || (velocity > FLING && d.dy > 0)) {
-      // 清掉跟手的位置，退场过渡从当前位置接着往下走。
-      el.style.transform = "";
+      // 甩得越快，剩下的路走得越快，避免松手瞬间急刹。
+      const remain = Math.max(0, height - d.dy);
+      const ms = Math.min(FLING_MS.max, Math.max(FLING_MS.min, Math.round(remain / Math.max(velocity, 1.2))));
+      el.style.transitionDuration = `${ms}ms`;
+      if (scrim) scrim.style.transitionDuration = `${ms}ms`;
       latest.current.onClose();
       return;
     }
+    el.style.transitionDuration = `${SNAP_MS}ms`;
     el.style.transform = "";
+    if (scrim) scrim.style.opacity = "";
+    el.addEventListener("transitionend", () => { el.style.transitionDuration = ""; }, { once: true });
   };
 
+  // 拖动条：指针事件，双向跟手。
+  const onGripDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (leaving || locked || e.button !== 0 || !e.isPrimary) return;
+    drag.current = { id: e.pointerId, ...start(e.clientY, e.timeStamp, false) };
+  };
+  const onGripMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const wasMoved = d.moved;
+    if (follow(d, e.clientY, e.timeStamp) && !wasMoved) {
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* 合成事件没有真实指针 */ }
+    }
+  };
+  const onGripEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    settle(d, e.timeStamp);
+  };
+
+  // 内容区：滚到顶后继续往下拉就接管为关闭手势。浏览器在 pan-y 上会抢走指针事件，所以用触摸事件。
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || leaving || locked) return;
+    let d: Drag | null = null;
+    let x0 = 0;
+    let blocked = false;
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) { d = null; return; }
+      const touch = e.touches[0];
+      x0 = touch.clientX;
+      blocked = !atScrollTop(e.target, body);
+      d = start(touch.clientY, e.timeStamp, true);
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!d || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      if (!d.moved) {
+        if (Math.abs(touch.clientX - x0) > Math.abs(touch.clientY - d.y)) { d = null; return; }
+        if (blocked || !atScrollTop(e.target, body)) return;
+      }
+      if (follow(d, touch.clientY, e.timeStamp) && e.cancelable) e.preventDefault();
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (d) settle(d, e.timeStamp);
+      d = null;
+    };
+    body.addEventListener("touchstart", onStart, { passive: true });
+    body.addEventListener("touchmove", onMove, { passive: false });
+    body.addEventListener("touchend", onEnd);
+    body.addEventListener("touchcancel", onEnd);
+    return () => {
+      body.removeEventListener("touchstart", onStart);
+      body.removeEventListener("touchmove", onMove);
+      body.removeEventListener("touchend", onEnd);
+      body.removeEventListener("touchcancel", onEnd);
+    };
+  }, [leaving, locked]);
+
+  const on = shown && !leaving ? "" : undefined;
   return (
-    // design-allow: 底部面板与居中弹窗同层，高于抽屉。
-    <div className="sheet-scrim fixed inset-0 z-40" data-shown={shown && !leaving ? "" : undefined} onPointerDown={close}>
+    <div
+      // design-allow: 底部面板与居中弹窗同层，高于抽屉。
+      className="sheet-root fixed inset-0 z-40"
+      data-leaving={leaving ? "" : undefined}
+      data-kb={box?.keyboard ? "" : undefined}
+      style={box ? { top: box.top, height: box.height, bottom: "auto" } : undefined}
+    >
+      <div ref={scrimRef} className="sheet-scrim" data-shown={on} onClick={close} />
       <div
         ref={ref}
         role="dialog"
@@ -122,20 +217,31 @@ export function SheetBody({ onClose, label, leaving, locked = false, children }:
         tabIndex={-1}
         inert={leaving}
         className="sheet"
-        data-shown={shown && !leaving ? "" : undefined}
-        onPointerDown={(e) => e.stopPropagation()}
+        data-shown={on}
       >
         <div
           className="sheet-grip"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
+          data-locked={locked ? "" : undefined}
+          onPointerDown={onGripDown}
+          onPointerMove={onGripMove}
+          onPointerUp={onGripEnd}
+          onPointerCancel={onGripEnd}
         >
           <span className="sheet-handle" />
         </div>
-        <div className="sheet-body">{children}</div>
+        <div ref={bodyRef} className="sheet-body">{children}</div>
       </div>
     </div>
   );
+}
+
+/** 从触点到内容区之间的纵向滚动容器都已滚到顶。 */
+function atScrollTop(target: EventTarget | null, boundary: HTMLElement) {
+  let el = target instanceof Element ? (target as HTMLElement) : null;
+  while (el && el !== boundary) {
+    const y = getComputedStyle(el).overflowY;
+    if ((y === "auto" || y === "scroll") && el.scrollTop > 0) return false;
+    el = el.parentElement;
+  }
+  return boundary.scrollTop <= 0;
 }

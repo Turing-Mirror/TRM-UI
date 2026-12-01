@@ -106,16 +106,18 @@ describe("DialNav", () => {
     const { view, changed } = setup("b");
     pointer(view, "pointerdown", 200);
     pointer(view, "pointermove", 180);
-    pointer(view, "pointermove", 160);
-    pointer(view, "pointermove", 140);
-    pointer(view, "pointerup", 140);
+    pointer(view, "pointermove", 150);
+    pointer(view, "pointermove", 120);
+    pointer(view, "pointermove", 90);
+    pointer(view, "pointerup", 90);
     expect(changed).toHaveBeenCalledExactlyOnceWith("e");
   });
 
   it("拖出两端有阻力，松手弹回最后一项", () => {
     const { view, track, changed } = setup("e");
     pointer(view, "pointerdown", 100);
-    pointer(view, "pointermove", 0);
+    pointer(view, "pointermove", 90);
+    pointer(view, "pointermove", -10);
     finishFrames(1);
     expect(track.style.transform).toBe(`translate3d(${-300 - 100 * 0.32}px, 0, 0)`);
     pointer(view, "pointerup", 0, 200);
@@ -158,9 +160,21 @@ describe("DialNav", () => {
 
   it("不能振动时让滑块缩一下作为刻度", () => {
     vibrate.mockReturnValue(false);
-    const { view, thumb } = setup("b");
+    const animate = vi.fn();
+    HTMLElement.prototype.animate = animate as unknown as HTMLElement["animate"];
+    const { view } = setup("b");
     pointer(view, "pointerdown", 200);
+    pointer(view, "pointermove", 190);
     pointer(view, "pointermove", 90);
-    expect(thumb.hasAttribute("data-tick")).toBe(true);
+    expect(animate).toHaveBeenCalledOnce();
+    Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  });
+
+  it("开始拖动时不跳：跨过点按阈值那一帧不产生位移", () => {
+    const { view, track } = setup("b");
+    pointer(view, "pointerdown", 200);
+    pointer(view, "pointermove", 180);
+    finishFrames(1);
+    expect(track.style.transform).toBe("translate3d(0px, 0, 0)");
   });
 });
