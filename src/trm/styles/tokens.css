@@ -1,4 +1,9 @@
 :root {
+  /* 全面屏安全区。页面需要 <meta name="viewport" content="..., viewport-fit=cover"> 才有值。 */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --page-w-read: 760px;
   --page-w-wide: 1160px;
   --workbench-list-width: clamp(280px, 28%, 380px);

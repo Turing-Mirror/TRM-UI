@@ -35,6 +35,11 @@ body {
 button {
   font: inherit;
 }
+/* 触屏：点按不闪系统高亮；输入框用 16px，iOS 聚焦时不会放大整页。 */
+html { -webkit-tap-highlight-color: transparent; }
+@media (pointer: coarse) {
+  input, textarea, select, [contenteditable="true"] { font-size: 16px; }
+}
 html[data-input="pointer"] :focus-visible {
   outline: none !important;
 }
@@ -626,8 +631,11 @@ option {
   opacity: 0;
   transition: opacity 0.36s var(--ease-nav), box-shadow 0.36s var(--ease-nav);
 }
-.group:hover .sink::after, .group:focus-visible .sink::after { opacity: 1; }
-.group:hover .sink { transform: translateZ(0) scale(0.99); }
+.group:focus-visible .sink::after { opacity: 1; }
+@media (hover: hover) {
+  .group:hover .sink::after { opacity: 1; }
+  .group:hover .sink { transform: translateZ(0) scale(0.99); }
+}
 .group:active .sink { transform: translateZ(0) scale(0.98); }
 .group:active .sink::after { box-shadow: var(--sink-deep); }
 
@@ -881,8 +889,10 @@ option {
   text-align: start;
   cursor: pointer;
 }
-.trm-workbench-item:hover, .trm-workbench-back:hover {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
+@media (hover: hover) {
+  .trm-workbench-item:hover, .trm-workbench-back:hover {
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
 }
 .trm-workbench-item[aria-pressed="true"] { background: var(--accent-soft); }
 .trm-workbench-item[aria-pressed="true"] .trm-workbench-item-title { color: var(--accent-text); }
@@ -900,8 +910,11 @@ option {
   content: ""; position: absolute; inset-inline: 0; bottom: -10px; height: 1px;
   background: var(--line); pointer-events: none;
 }
-.trm-workbench-item:is(:hover, [aria-pressed="true"], [data-next-selected], [data-next-hovered])
+.trm-workbench-item:is([aria-pressed="true"], [data-next-selected], [data-next-hovered])
   .trm-workbench-item-text::after { visibility: hidden; }
+@media (hover: hover) {
+  .trm-workbench-item:hover .trm-workbench-item-text::after { visibility: hidden; }
+}
 .trm-workbench-item-line { display: flex; gap: 8px; align-items: center; }
 .trm-workbench-item-line + .trm-workbench-item-line { margin-top: 4px; }
 .trm-workbench-item-title, .trm-workbench-preview {
@@ -975,7 +988,9 @@ option {
 .trm-row-stacked > .trm-row-main > .trm-row-control { margin: 0; inline-size: 100%; justify-content: stretch; }
 .trm-row-stacked > .trm-row-main > .trm-row-control > * { inline-size: 100%; }
 .trm-row-button { border: 0; background: transparent; color: var(--ink); font: inherit; text-align: start; cursor: pointer; transition: background 200ms var(--ease); border-radius: var(--r); }
-.trm-row-button:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+@media (hover: hover) {
+  .trm-row-button:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+}
 .trm-row-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .trm-row-button > svg { flex: none; color: var(--meta); }
 .trm-row-body { padding: 0 20px 16px; }
@@ -1129,7 +1144,9 @@ option {
 }
 .trm-data-table th { text-align: start; color: var(--ink-muted); font-weight: 500; font-size: 12.5px; padding: 12px; white-space: nowrap; }
 .trm-data-table td { padding: 14px 12px; vertical-align: middle; }
-.trm-data-table tbody tr:hover { background: var(--accent-soft); }
+@media (hover: hover) {
+  .trm-data-table tbody tr:hover { background: var(--accent-soft); }
+}
 .trm-data-table tr[data-clickable] { cursor: pointer; }
 .trm-data-table tr:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .trm-data-table td:last-child { white-space: nowrap; }
@@ -1144,7 +1161,10 @@ option {
 .trm-chart text { fill: var(--meta); }
 .trm-chart-bar { outline: none; }
 .trm-chart-bar path, .trm-chart-bar rect { fill: var(--accent); }
-.trm-chart-bar:focus-visible path, .trm-chart-bar:hover path { stroke: var(--ink); stroke-width: 1px; }
+.trm-chart-bar:focus-visible path { stroke: var(--ink); stroke-width: 1px; }
+@media (hover: hover) {
+  .trm-chart-bar:hover path { stroke: var(--ink); stroke-width: 1px; }
+}
 .trm-chart-tooltip {
   position: absolute;
   pointer-events: none;
@@ -1177,7 +1197,10 @@ option {
 .trm-outline-rail[data-side] .trm-outline { position: absolute; inset-inline-end: calc(100% + 56px); }
 .trm-outline-list { position: relative; display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .trm-outline-list > button { border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; font-size: 13px; line-height: 32px; white-space: nowrap; text-align: start; color: var(--ink-muted); transition: color var(--flow-ms) var(--ease); }
-.trm-outline-list > button:hover, .trm-outline-list > button[aria-current] { color: var(--ink); }
+.trm-outline-list > button[aria-current] { color: var(--ink); }
+@media (hover: hover) {
+  .trm-outline-list > button:hover { color: var(--ink); }
+}
 .trm-outline-list > button[aria-current] { font-weight: 500; }
 .trm-outline-rail:not([data-side]) { padding-block-start: 18px; }
 .trm-outline-rail[data-side] .trm-outline-list { flex-direction: column; flex-wrap: nowrap; gap: 0; padding-inline-start: 14px; box-shadow: inset 1px 0 var(--line); }
@@ -1315,8 +1338,10 @@ option {
   transition: none;
   cursor: grabbing;
 }
-.trm-orb:hover {
-  box-shadow: var(--glass), 0 0 0 1px var(--focus-line);
+@media (hover: hover) {
+  .trm-orb:hover {
+    box-shadow: var(--glass), 0 0 0 1px var(--focus-line);
+  }
 }
 .trm-orb-arc {
   transition: stroke-dashoffset var(--flow-ms) var(--ease);
@@ -1333,7 +1358,7 @@ option {
    产品把它放在页面纵向布局的最底部；软键盘弹起时整条收起。 */
 .dial-nav {
   flex: none;
-  padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+  padding: 8px max(16px, var(--safe-right)) max(12px, var(--safe-bottom)) max(16px, var(--safe-left));
 }
 .dial-nav[data-hidden] { display: none; }
 .dial-view {

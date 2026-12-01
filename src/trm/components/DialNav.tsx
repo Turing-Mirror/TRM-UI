@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from "react";
+import { useKeyboardOpen } from "../lib/viewport";
 
 export type DialItem<T extends string> = {
   id: T;
@@ -441,32 +442,3 @@ function widthAt(slots: Slot[], center: number) {
   }
   return slots[slots.length - 1].w;
 }
-
-/**
- * 软键盘弹起时可视区明显变矮。安卓上窗口本身也会跟着变矮，所以和本方向上见过的最大高度比，
- * 横竖屏切换时重新记。
- */
-function useKeyboardOpen(enabled: boolean) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const vv = typeof window !== "undefined" ? window.visualViewport : null;
-    if (!enabled || !vv) return;
-    let tall = 0;
-    let wide = 0;
-    const check = () => {
-      if (window.innerWidth !== wide) {
-        wide = window.innerWidth;
-        tall = 0;
-      }
-      tall = Math.max(tall, vv.height, window.innerHeight);
-      setOpen(vv.height < tall * KEYBOARD_RATIO);
-    };
-    vv.addEventListener("resize", check);
-    check();
-    return () => vv.removeEventListener("resize", check);
-  }, [enabled]);
-  return enabled && open;
-}
-
-/** 可视区低于最大高度的这个比例，算软键盘弹起。 */
-const KEYBOARD_RATIO = 0.75;

@@ -28,6 +28,7 @@ export { ErrorBoundary } from "./components/ErrorBoundary";
 export { createNav, type Nav, type NavDef } from "./lib/nav";
 export { copyText } from "./lib/clipboard";
 export { trackInputModality } from "./lib/inputModality";
+export { BREAKPOINTS, useViewport, useKeyboardOpen, type Viewport, type ViewportSize } from "./lib/viewport";
 export {
   inHost,
   call as hostCall,

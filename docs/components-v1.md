@@ -200,6 +200,20 @@ npm pack
 新增内部类为 `.sidebar-head`、`.sidebar-brand`、`.sidebar-brand-text`、`.trm-switch`、`.trm-switch-track`。
 桌面窗口继续使用原有 `AppBar` 与 `.page-workspace`，默认行为不变。
 
+## 手机与触屏
+
+| 导出 | 说明 |
+| --- | --- |
+| `BREAKPOINTS` | `{ medium: 768, wide: 1024 }`，与 Tailwind 的 `md`、`lg` 一致。样式里直接写 `md:`、`lg:`。 |
+| `useViewport()` | 返回 `{ size: "narrow" \| "medium" \| "wide", coarse, hover }`，随窗口变化更新。 |
+| `useKeyboardOpen(enabled?)` | 软键盘是否弹起。和本方向上见过的最大可视高度比较，安卓窗口随键盘变矮时也能认出。 |
+
+- 安全区变量 `--safe-top`、`--safe-right`、`--safe-bottom`、`--safe-left`。页面的 viewport 标签需带 `viewport-fit=cover` 才有值。
+- 组件库自带的悬停样式都在 `@media (hover: hover)` 里，触屏点按后不会留下悬停态。Tailwind 的 `hover:` 本身也只在能悬停的设备生效。
+- 主要输入为手指（`pointer: coarse`）时，输入框、多行文本、下拉框与可编辑区域使用 16px 字号，iOS 聚焦时不会放大整页。
+- 全局关闭点按时的系统高亮。
+- 整页高度用 `100dvh`，不用 `100vh`。
+
 ## 手机底部导航
 
 | 导出 | 参数 |

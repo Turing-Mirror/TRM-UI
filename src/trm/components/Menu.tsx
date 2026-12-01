@@ -143,7 +143,7 @@ export function Popover({
       inert={leaving}
       aria-label={label}
       className={`fixed z-[100] p-1 bg-[var(--surface)] rounded-[calc(var(--rs)+4px)] shadow-[var(--pop-shadow)] ${pos ? (leaving ? "menu-out pointer-events-none" : pos.up ? "menu-in-up" : "menu-in") : "invisible"}`}
-      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, minWidth: Math.min(window.innerWidth - EDGE * 2, Math.max(minWidth ?? 0, 180)), maxWidth: `calc(100vw - ${EDGE * 2}px)`, maxHeight: `calc(100vh - ${EDGE * 2}px)`, overflowY: "auto" }}
+      style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, minWidth: Math.min(window.innerWidth - EDGE * 2, Math.max(minWidth ?? 0, 180)), maxWidth: `calc(100vw - ${EDGE * 2}px)`, maxHeight: `calc(100dvh - ${EDGE * 2}px)`, overflowY: "auto" }}
     >
       {children}
     </div>,
