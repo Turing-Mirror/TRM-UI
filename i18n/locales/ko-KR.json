@@ -269,6 +269,7 @@
       "notesPlaceholder": "메모 추가",
       "tags": "태그",
       "tagsPlaceholder": "쉼표로 구분하여 태그 입력",
+      "code": "인증 코드",
       "daily": "일별 개수",
       "clearTags": "태그 지우기",
       "confirmTitle": "모든 태그를 지우시겠습니까?",

@@ -269,6 +269,7 @@
       "notesPlaceholder": "新增備註",
       "tags": "標籤",
       "tagsPlaceholder": "輸入標籤，以逗號分隔",
+      "code": "驗證碼",
       "daily": "每日數量",
       "clearTags": "清空標籤",
       "confirmTitle": "清空所有標籤？",

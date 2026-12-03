@@ -269,6 +269,7 @@
       "notesPlaceholder": "Add notes",
       "tags": "Tags",
       "tagsPlaceholder": "Enter tags separated by commas",
+      "code": "Verification code",
       "daily": "Daily count",
       "clearTags": "Clear tags",
       "confirmTitle": "Clear all tags?",

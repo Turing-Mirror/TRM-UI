@@ -11,6 +11,7 @@ export { PagePad, PageHead, Block, Group, Btn, ListItem, HelpMark } from "./comp
 export { Field, Select, RangeBar, Slider, SliderValue, type SliderValueProps, Toggle, type ToggleProps, Switch } from "./components/controls";
 export { TextInput, TextArea, type TextInputProps, type TextAreaProps } from "./components/inputs";
 export { ChipInput, type ChipInputProps } from "./components/ChipInput";
+export { CodeInput, type CodeInputProps } from "./components/CodeInput";
 export { Chip, type ChipProps } from "./components/Chip";
 export { QueueList, type QueueListProps, type FlowListProps } from "./components/motion";
 export { DataTable, type DataColumn, type DataTableProps } from "./components/DataTable";

@@ -269,6 +269,7 @@
       "notesPlaceholder": "Ajouter des notes",
       "tags": "Étiquettes",
       "tagsPlaceholder": "Saisissez des étiquettes séparées par des virgules",
+      "code": "Code de vérification",
       "daily": "Nombre par jour",
       "clearTags": "Effacer les étiquettes",
       "confirmTitle": "Effacer toutes les étiquettes ?",

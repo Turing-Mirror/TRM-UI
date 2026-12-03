@@ -269,6 +269,7 @@
       "notesPlaceholder": "メモを追加",
       "tags": "タグ",
       "tagsPlaceholder": "タグをカンマで区切って入力",
+      "code": "確認コード",
       "daily": "日別件数",
       "clearTags": "タグをクリア",
       "confirmTitle": "すべてのタグをクリアしますか？",

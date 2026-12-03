@@ -119,12 +119,15 @@ npm pack
 | `SearchBox` / `SearchBoxProps` | `value: string`、`onChange(string)`、`full?: boolean`、`fit?: boolean`（默认 `false`）、`placeholder?`、`ariaLabel?`、`className?`。 |
 | `TextArea` / `TextAreaProps` | `value: string`、`onChange(string)`、`invalid?`、`look?: "field" \| "compact" \| "bare"`（默认 `"field"`）、`fit?: boolean`（默认 `false`）、`resize?: "vertical" \| "none"`（默认 `"vertical"`）、原生 textarea 属性；默认 3 行。 |
 | `ChipInput` / `ChipInputProps` | `value: string[]`、`onChange`、`label`、`disabled?`、`placeholder?`、`separators?`；默认中英文逗号。 |
+| `CodeInput` / `CodeInputProps` | `value: string`、`onChange(string)`、`ariaLabel`、`onComplete?(string)`、`length?`（默认 6）、`pattern?`（默认数字）、`invalid?`、`disabled?`、`autoFocus?`、`id?`、`className?`。 |
 | `Chip` / `ChipProps` | `children: string`；可选 `icon: IconName`、`tone: Tone`、`onRemove`、`disabled`。 |
 | `DataTable<T>` / `DataTableProps<T>` | `rows`、`columns`、`keyOf`、`label`、`onRowClick?`。 |
 | `DataColumn<T>` | `key`、`label`、`render(row)`、`align?: "start" \| "end"`、`width?: string`。 |
 | `BarChart` / `BarChartProps` | `title`、`data: BarChartItem[]`、`formatValue?`、`formatLabel?`、`describe?`、`showTableToggle?`。 |
 | `BarChartItem` / `niceTick(max)` | 数据项为 `{ label: string; value: number }`；`niceTick` 返回适合三段纵轴的刻度间隔。 |
 | `ConfirmDialog` / `ConfirmDialogProps` | `open`、`title`、`text`、`confirm`、`danger?`、`busy`、`onClose`、`onConfirm`。 |
+
+`CodeInput` 用于一次性验证码：显示为若干格，实际是一个透明输入框，因此粘贴整串、退格、输入法和系统的验证码自动填充都由浏览器处理。只接受 `pattern` 匹配的字符，填满时调用一次 `onComplete`，内容改动后再次填满会再调用。`invalid` 由假变真时整组轻微抖动一次，减少动态效果时不抖动。
 
 `ChipInput` 在输入法组合期间保留草稿，逗号、Enter 或失焦提交并去重，空草稿下 Backspace 移除末项。
 其标签直接使用 `Chip`；只读关键词也使用同一组件，提供 `onRemove` 时显示带本地化名称的移除按钮。

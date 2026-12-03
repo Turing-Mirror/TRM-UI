@@ -269,6 +269,7 @@
       "notesPlaceholder": "Añadir notas",
       "tags": "Etiquetas",
       "tagsPlaceholder": "Escriba etiquetas separadas por comas",
+      "code": "Código de verificación",
       "daily": "Cantidad diaria",
       "clearTags": "Borrar etiquetas",
       "confirmTitle": "¿Borrar todas las etiquetas?",

@@ -269,6 +269,7 @@
       "notesPlaceholder": "添加备注",
       "tags": "标签",
       "tagsPlaceholder": "输入标签，以逗号分隔",
+      "code": "验证码",
       "daily": "每日数量",
       "clearTags": "清空标签",
       "confirmTitle": "清空所有标签？",

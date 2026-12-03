@@ -18,6 +18,7 @@ import {
   TextInput,
   TextArea,
   ChipInput,
+  CodeInput,
   Chip,
   Tag,
   DataTable,
@@ -80,6 +81,7 @@ export function ComponentsPage() {
   const [expanded, setExpanded] = useState(false);
   const [notes, setNotes] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [code, setCode] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [selected, setSelected] = useState("");
@@ -265,6 +267,10 @@ export function ComponentsPage() {
             label={t("demo.shared.tags")}
             control={<ChipInput value={tags} onChange={setTags} label={t("demo.shared.tags")}
               placeholder={t("demo.shared.tagsPlaceholder")} />}
+          />
+          <Field
+            label={t("demo.shared.code")}
+            control={<CodeInput value={code} onChange={setCode} ariaLabel={t("demo.shared.code")} />}
           />
           <div><Btn onClick={() => setConfirmOpen(true)}>{t("demo.shared.clearTags")}</Btn></div>
           <DataTable
