@@ -11,6 +11,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
+import { ErrorDialog, splitErrorText, type ErrorNoteAction, type ErrorNoteContent } from "./ErrorNote";
 import { Icon, isIconName } from "./Icon";
 
 /** 提示停留多久，毫秒。 */
@@ -34,20 +35,56 @@ export type Notice = {
 
 export type NoticeInput = Omit<Notice, "id" | "kind" | "at" | "leaving">;
 
+export type NoticeErrorInput = {
+  /** 通知标题；缺省取报错首行（content.title 或 error 首行）。 */
+  title?: string;
+  /** 通知副文；缺省取 content.cause。 */
+  summary?: string;
+  /** 图标名，默认 "alert"。 */
+  icon?: string;
+  /** 详情弹窗标题；缺省沿用 ErrorNote 自身标题。 */
+  dialogTitle?: string;
+  /** 详情弹窗宽度。 */
+  width?: number;
+  /** 已诊断的报错内容，点开通知后在弹窗中显示完整的 ErrorNote。 */
+  content?: ErrorNoteContent | null;
+  /** 未诊断的原始报错文本（传了 content 时忽略）。 */
+  error?: string;
+  /** 单个操作按钮，对应 ErrorNote 的 action。 */
+  action?: ErrorNoteAction | null;
+  /** 操作按钮列表，第一个为主按钮，对应 ErrorNote 的 actions。 */
+  actions?: ErrorNoteAction[];
+};
+
+type ErrorModalState = {
+  title?: string;
+  text?: string;
+  content?: ErrorNoteContent | null;
+  action?: ErrorNoteAction | null;
+  actions?: ErrorNoteAction[];
+  width?: number;
+};
+
 type Api = {
   /** 一句提示，自己会消失。 */
   tip: (title: string) => void;
   /** 一条通知，留着直到用户处理。返回它的 id。 */
   notice: (n: NoticeInput) => string;
+  /** 一条常驻错误通知，点开后在弹窗中显示完整的 ErrorNote 详情。返回它的 id。 */
+  error: (n: NoticeErrorInput) => string;
+  /** 关闭由错误通知打开的详情弹窗。 */
+  closeError: () => void;
   dismiss: (id: string) => void;
   clear: () => void;
 };
 
 const ListCtx = createContext<Notice[]>([]);
+const ErrorCtx = createContext<ErrorModalState | null>(null);
 const ApiCtx = createContext<Api | null>(null);
 
 export function NoticeProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Notice[]>([]);
+  const [errorModal, setErrorModal] = useState<ErrorModalState | null>(null);
   const seq = useRef(0);
 
   // 先标为收回，放完动画再去掉
@@ -60,6 +97,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
     setList((l) => [{ ...n, id, at: Date.now() }, ...l]);
     return id;
   }, []);
+  const closeError = useCallback(() => setErrorModal(null), []);
   const api = useMemo<Api>(
     () => ({
       tip: (title) => {
@@ -67,17 +105,43 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
         window.setTimeout(() => dismiss(id), TIP_MS);
       },
       notice: (n) => push({ ...n, kind: "notice" }),
+      error: (n) => {
+        const fallbackTitle = n.content ? n.content.title : splitErrorText(n.error ?? "").head;
+        const title = n.title ?? fallbackTitle;
+        const summary = n.summary ?? n.content?.cause;
+        const content = n.content ?? (n.error ? undefined : title ? { title } : undefined);
+        const dialogTitle = n.dialogTitle ?? (!n.content && n.error ? n.title : undefined);
+        return push({
+          kind: "notice",
+          title,
+          text: summary,
+          icon: n.icon ?? "alert",
+          onOpen: () => {
+            setErrorModal({
+              title: dialogTitle,
+              text: n.error,
+              content,
+              action: n.action,
+              actions: n.actions,
+              width: n.width,
+            });
+          },
+        });
+      },
+      closeError,
       dismiss,
       clear: () => {
         setList((l) => l.map((n) => ({ ...n, leaving: true })));
         window.setTimeout(() => setList([]), NOTICE_OUT_MS);
       },
     }),
-    [push, dismiss],
+    [push, dismiss, closeError],
   );
   return (
     <ApiCtx.Provider value={api}>
-      <ListCtx.Provider value={list}>{children}</ListCtx.Provider>
+      <ListCtx.Provider value={list}>
+        <ErrorCtx.Provider value={errorModal}>{children}</ErrorCtx.Provider>
+      </ListCtx.Provider>
     </ApiCtx.Provider>
   );
 }
@@ -93,7 +157,8 @@ export function useNotify(): Api {
 export function Notices({ top = 62 }: { top?: number }) {
   const { t } = useI18n();
   const list = useContext(ListCtx);
-  const { dismiss, clear } = useNotify();
+  const errorModal = useContext(ErrorCtx);
+  const { dismiss, clear, closeError } = useNotify();
   const [, tick] = useState(0);
   const lasting = list.filter((n) => n.kind === "notice" && !n.leaving).length;
 
@@ -104,21 +169,34 @@ export function Notices({ top = 62 }: { top?: number }) {
     return () => window.clearInterval(id);
   }, [list.length]);
 
-  if (!list.length) return null;
   return (
-    // 整块区域不接鼠标，只有卡片本身接：卡片之间的空隙与下方的空白不挡住后面的页面
-    <div className="group/stack fixed right-4 z-[300] w-[344px] max-w-[calc(100vw-32px)] flex flex-col pointer-events-none" style={{ top }} aria-live="polite">
-      {list.map((n) => (
-        <Row key={n.id} n={n} onClose={() => dismiss(n.id)} />
-      ))}
-      {lasting > 1 ? (
-        <div className="flex justify-end pt-1 opacity-0 group-hover/stack:opacity-100 transition-opacity pointer-events-auto">
-          <button type="button" onClick={clear} className="h-7 px-3 rounded-full border-0 cursor-pointer text-[12.5px] text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[var(--pop-shadow)]">
-            {t("ui.notice.clearAll")}
-          </button>
+    <>
+      {list.length ? (
+        // 整块区域不接鼠标，只有卡片本身接：卡片之间的空隙与下方的空白不挡住后面的页面
+        <div className="group/stack fixed right-4 z-[300] w-[344px] max-w-[calc(100vw-32px)] flex flex-col pointer-events-none" style={{ top }} aria-live="polite">
+          {list.map((n) => (
+            <Row key={n.id} n={n} onClose={() => dismiss(n.id)} />
+          ))}
+          {lasting > 1 ? (
+            <div className="flex justify-end pt-1 opacity-0 group-hover/stack:opacity-100 transition-opacity pointer-events-auto">
+              <button type="button" onClick={clear} className="h-7 px-3 rounded-full border-0 cursor-pointer text-[12.5px] text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[var(--pop-shadow)]">
+                {t("ui.notice.clearAll")}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
-    </div>
+      <ErrorDialog
+        open={Boolean(errorModal)}
+        onClose={closeError}
+        title={errorModal?.title}
+        text={errorModal?.text}
+        content={errorModal?.content}
+        action={errorModal?.action}
+        actions={errorModal?.actions}
+        width={errorModal?.width}
+      />
+    </>
   );
 }
 

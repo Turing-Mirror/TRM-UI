@@ -690,6 +690,27 @@
       "count": "共 {n} 個",
       "from": "引入：{v}",
       "none": "沒有找到相關的模組"
+    },
+    "errPlace": {
+      "notices": "右上角訊息與阻斷彈窗",
+      "tipBtn": "一句提示",
+      "tipMsg": "儲存設定失敗，請稍後重試。",
+      "noticeBtn": "常駐錯誤通知",
+      "noticeTitle": "社群清單載入失敗",
+      "noticeCause": "社群服務暫時無法使用，請稍後再試。",
+      "noticeStep1": "稍後重新載入社群清單。",
+      "noticeStep2": "仍然失敗時，複製完整錯誤並在回饋頁提交。",
+      "noticeRetry": "重新載入",
+      "noticeRetried": "已重新請求社群清單。",
+      "dialogBtn": "阻斷彈窗",
+      "inlineField": "表單項報錯",
+      "portLabel": "服務連接埠",
+      "portError": "連接埠號須在 1024 至 65535 之間。",
+      "inlineRow": "清單列報錯",
+      "rowDone": "已完成",
+      "rowFailed": "連線逾時，下載未能完成。",
+      "rowRetry": "重試",
+      "rowRetried": "已重新加入下載佇列。"
     }
   }
 }

@@ -690,6 +690,27 @@
       "count": "{n} in total",
       "from": "Import: {v}",
       "none": "No matching modules"
+    },
+    "errPlace": {
+      "notices": "Top-right notices and blocking dialog",
+      "tipBtn": "One-line tip",
+      "tipMsg": "Failed to save settings. Please try again later.",
+      "noticeBtn": "Persistent error notice",
+      "noticeTitle": "Community list failed to load",
+      "noticeCause": "The community service is temporarily unavailable. Please try again later.",
+      "noticeStep1": "Reload the community list later.",
+      "noticeStep2": "If it still fails, copy the full error and submit it on the feedback page.",
+      "noticeRetry": "Reload",
+      "noticeRetried": "Requested the community list again.",
+      "dialogBtn": "Blocking dialog",
+      "inlineField": "Form field error",
+      "portLabel": "Service port",
+      "portError": "Enter a port number between 1024 and 65535.",
+      "inlineRow": "List row error",
+      "rowDone": "Completed",
+      "rowFailed": "Connection timed out. The download did not finish.",
+      "rowRetry": "Retry",
+      "rowRetried": "Added back to the download queue."
     }
   }
 }

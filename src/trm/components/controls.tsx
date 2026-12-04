@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HelpMark } from "./Tooltip";
+import { Collapse } from "./motion";
 import { useI18n } from "../i18n";
 
 /**
@@ -11,6 +12,7 @@ export function Field({
   tip,
   desc,
   note,
+  error,
   inline = false,
   control,
 }: {
@@ -21,10 +23,21 @@ export function Field({
   desc?: string;
   /** 控件下方的补充，字更小，支持换行。 */
   note?: string;
+  /** 本项填写有误时，紧贴控件下方显示。 */
+  error?: string;
   /** 标签和控件排在同一行（开关、下拉这类窄控件）。 */
   inline?: boolean;
   control: ReactNode;
 }) {
+  const errorNode = (
+    <Collapse open={Boolean(error)}>
+      {error ? (
+        <p role="alert" className="m-0 pt-1.5 text-[12.5px] text-[var(--danger-text)] leading-relaxed">
+          {error}
+        </p>
+      ) : null}
+    </Collapse>
+  );
   if (inline) {
     return (
       <div>
@@ -44,6 +57,7 @@ export function Field({
             {desc}
           </div>
         ) : null}
+        {errorNode}
         {note ? (
           <div className="text-xs text-[var(--help)] mt-2 leading-[1.75] whitespace-pre-line">
             {note}
@@ -64,6 +78,7 @@ export function Field({
         </div>
       ) : null}
       {control}
+      {errorNode}
       {note ? (
         <div className="text-xs text-[var(--help)] mt-2 leading-[1.75] whitespace-pre-line">
           {note}

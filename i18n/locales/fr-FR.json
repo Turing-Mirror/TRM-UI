@@ -690,6 +690,27 @@
       "count": "{n} au total",
       "from": "Import : {v}",
       "none": "Aucun module correspondant"
+    },
+    "errPlace": {
+      "notices": "Notifications en haut à droite et boîte bloquante",
+      "tipBtn": "Indication courte",
+      "tipMsg": "Échec de l’enregistrement des réglages. Veuillez réessayer plus tard.",
+      "noticeBtn": "Notification d’erreur persistante",
+      "noticeTitle": "Échec du chargement de la communauté",
+      "noticeCause": "Le service communautaire est temporairement indisponible. Veuillez réessayer plus tard.",
+      "noticeStep1": "Rechargez la liste communautaire un peu plus tard.",
+      "noticeStep2": "Si l’échec persiste, copiez l’erreur complète et envoyez-la depuis la page de retour.",
+      "noticeRetry": "Recharger",
+      "noticeRetried": "Nouvelle requête envoyée pour la liste communautaire.",
+      "dialogBtn": "Boîte de dialogue bloquante",
+      "inlineField": "Erreur de champ",
+      "portLabel": "Port du service",
+      "portError": "Le numéro de port doit être compris entre 1024 et 65535.",
+      "inlineRow": "Erreur de ligne de liste",
+      "rowDone": "Terminé",
+      "rowFailed": "Délai de connexion dépassé. Le téléchargement n’a pas pu se terminer.",
+      "rowRetry": "Réessayer",
+      "rowRetried": "Ajouté de nouveau à la file de téléchargement."
     }
   }
 }

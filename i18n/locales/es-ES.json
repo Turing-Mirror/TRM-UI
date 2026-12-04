@@ -690,6 +690,27 @@
       "count": "{n} en total",
       "from": "Importación: {v}",
       "none": "No hay módulos que coincidan"
+    },
+    "errPlace": {
+      "notices": "Notificaciones superiores y diálogo bloqueante",
+      "tipBtn": "Aviso breve",
+      "tipMsg": "No se pudieron guardar los ajustes. Inténtelo de nuevo más tarde.",
+      "noticeBtn": "Notificación de error persistente",
+      "noticeTitle": "No se pudo cargar la lista de la comunidad",
+      "noticeCause": "El servicio de la comunidad no está disponible temporalmente. Inténtelo de nuevo más tarde.",
+      "noticeStep1": "Vuelva a cargar la lista de la comunidad más tarde.",
+      "noticeStep2": "Si el fallo persiste, copie el error completo y envíelo en la página de comentarios.",
+      "noticeRetry": "Volver a cargar",
+      "noticeRetried": "Se solicitó de nuevo la lista de la comunidad.",
+      "dialogBtn": "Diálogo bloqueante",
+      "inlineField": "Error de campo",
+      "portLabel": "Puerto del servicio",
+      "portError": "El número de puerto debe estar entre 1024 y 65535.",
+      "inlineRow": "Error en fila de lista",
+      "rowDone": "Completado",
+      "rowFailed": "Se agotó el tiempo de conexión. La descarga no se completó.",
+      "rowRetry": "Reintentar",
+      "rowRetried": "Se volvió a añadir a la cola de descargas."
     }
   }
 }

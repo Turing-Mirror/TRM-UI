@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { mount, type Mounted } from "../test/dom";
-import { Slider, Toggle } from "./controls";
+import { Field, Slider, Toggle } from "./controls";
+import { FLOW_MS } from "./motion";
 import { AccordionGroup, Block, ListItem } from "./ui";
 let m: Mounted;
 afterEach(() => m?.unmount());
@@ -130,4 +131,17 @@ it("applies .trm-check dimensions, radius and align offset in components.css", (
   } finally {
     sheet.remove();
   }
+});
+
+it("Field renders inline error beneath the control and collapses it when cleared", () => {
+  vi.useFakeTimers();
+  m = mount(<Field label="Port" error="Port must be between 1024 and 65535." control={<input aria-label="Port" />} />);
+  expect(m.container.querySelector('[role="alert"]')?.textContent).toBe("Port must be between 1024 and 65535.");
+
+  act(() => m.root.render(<Field label="Port" error="" control={<input aria-label="Port" />} />));
+  expect(m.container.querySelector('[role="alert"]')?.textContent).toBe("Port must be between 1024 and 65535.");
+
+  act(() => vi.advanceTimersByTime(FLOW_MS));
+  expect(m.container.querySelector('[role="alert"]')).toBeNull();
+  vi.useRealTimers();
 });

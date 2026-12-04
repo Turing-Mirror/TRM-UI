@@ -5,6 +5,9 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { copyText } from "../lib/clipboard";
+import { IconBtn } from "./display";
+import { Collapse } from "./motion";
+import { Modal, useLatest } from "./overlay";
 import { Btn } from "./ui";
 
 /** 把一长段报错拆成「正文 + 详情」。 */
@@ -46,18 +49,26 @@ export type ErrorNoteContent = {
   copy?: string;
 };
 
-export function ErrorNote({
-  text = "",
-  action,
-  content,
-  actions,
-}: {
+export type ErrorDetail = {
   /** 未诊断的原始报错。传了 `content` 时忽略。 */
   text?: string;
   action?: ErrorNoteAction | null;
   content?: ErrorNoteContent | null;
   /** 一键动作，第一个是主按钮。 */
   actions?: ErrorNoteAction[];
+};
+
+export function ErrorNote({
+  text = "",
+  action,
+  content,
+  actions,
+  hideTitle = false,
+  className = "mt-3",
+}: ErrorDetail & {
+  /** 标题已由外层弹窗标题栏显示时隐藏首行，避免同一句话出现两处。 */
+  hideTitle?: boolean;
+  className?: string;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -100,15 +111,19 @@ export function ErrorNote({
     }
   };
 
+  const hasBody = Boolean(content?.cause || steps.length);
+
   return (
-    <div className="mt-3" role="alert">
-      <p className="m-0 text-[12.5px] text-[var(--danger-text)] break-words leading-relaxed select-text">{head}</p>
+    <div className={className} role="alert">
+      {hideTitle ? null : (
+        <p className="m-0 text-[12.5px] text-[var(--danger-text)] break-words leading-relaxed select-text">{head}</p>
+      )}
       {content?.cause ? (
-        <p className="m-0 mt-1 text-[12.5px] text-[var(--ink-muted)] break-words leading-relaxed select-text">{content.cause}</p>
+        <p className={`m-0 ${hideTitle ? "" : "mt-1"} text-[12.5px] text-[var(--ink-muted)] break-words leading-relaxed select-text`}>{content.cause}</p>
       ) : null}
       {steps.length ? (
         <>
-          <p className="m-0 mt-2 text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{t("ui.errorNote.steps")}</p>
+          <p className={`m-0 ${hideTitle && !content?.cause ? "" : "mt-2"} text-[12.5px] text-[var(--ink-muted)] leading-relaxed`}>{t("ui.errorNote.steps")}</p>
           <ol className="m-0 mt-1 pl-5 list-decimal text-[12.5px] text-[var(--ink-muted)] leading-relaxed select-text">
             {steps.map((s, i) => (
               <li key={i} className="break-words">{s}</li>
@@ -116,7 +131,7 @@ export function ErrorNote({
           </ol>
         </>
       ) : null}
-      <div className="mt-2 flex items-center gap-2 flex-wrap">
+      <div className={`${hideTitle ? (hasBody ? "mt-4" : "mt-3") : "mt-2"} flex items-center gap-2 flex-wrap`}>
         {list.map((a, i) => (
           <Btn key={a.label} primary={i === 0} busy={busy === i} disabled={busy >= 0} onClick={() => run(a, i)}>
             {a.label}
@@ -134,8 +149,73 @@ export function ErrorNote({
           {t(copied ? "ui.errorNote.copied" : "ui.errorNote.copy")}
         </Btn>
       </div>
-      {failed ? <p className="fade-in m-0 mt-2 text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{t("ui.errorNote.actionFailed")}</p> : null}
-      {open && detail ? <pre className="fade-in mt-2 max-h-[220px] overflow-auto rounded-[var(--rs)] bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] p-3 text-[11.5px] leading-relaxed text-[var(--ink-muted)] whitespace-pre-wrap select-text">{detail}</pre> : null}
+      <Collapse open={failed}>
+        <p className="m-0 pt-2 text-[12.5px] text-[var(--ink-muted)] leading-relaxed">{t("ui.errorNote.actionFailed")}</p>
+      </Collapse>
+      {hasMore && detail ? (
+        <Collapse open={open}>
+          <pre className="m-0 mt-2 max-h-[220px] overflow-auto rounded-[var(--rs)] bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] p-3 text-[11.5px] leading-relaxed text-[var(--ink-muted)] whitespace-pre-wrap select-text">{detail}</pre>
+        </Collapse>
+      ) : null}
     </div>
+  );
+}
+
+export type ErrorDialogProps = ErrorDetail & {
+  open: boolean;
+  onClose: () => void;
+  /** 弹窗标题；缺省取报错首行。 */
+  title?: string;
+  width?: number;
+};
+
+/**
+ * 报错弹窗：用 Modal 承接完整的 ErrorNote（原因、步骤、动作、详情、复制）。
+ * 用于阻断当前任务的错误，也用于右上角常驻错误通知点开后的详情查看。
+ */
+export function ErrorDialog({
+  open,
+  onClose,
+  title,
+  text = "",
+  action,
+  content,
+  actions,
+  width = 500,
+}: ErrorDialogProps) {
+  const { t } = useI18n();
+  const active = open && Boolean(content || text);
+  const shown = useLatest(active ? { title, text, action, content, actions } : null);
+  const heading = shown
+    ? shown.title ?? (shown.content ? shown.content.title : splitErrorText(shown.text ?? "").head)
+    : "";
+  const hideTitle = Boolean(shown && !shown.title);
+  const bodyKey = shown
+    ? `${shown.title ?? ""}\n${shown.content?.title ?? ""}\n${shown.content?.detail ?? ""}\n${shown.text ?? ""}`
+    : "";
+  return (
+    <Modal open={active} onClose={onClose} width={width} label={heading || t("ui.error.title")}>
+      {shown ? (
+        <div className="p-6" inert={!active}>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="m-0 text-[16px] font-semibold leading-snug text-[var(--danger-text)] break-words select-text">
+              {heading}
+            </h2>
+            <span className="-mt-1 -mr-1.5 flex-none">
+              <IconBtn icon="close" label={t("ui.common.close")} onClick={onClose} />
+            </span>
+          </div>
+          <ErrorNote
+            key={bodyKey}
+            text={shown.text}
+            action={shown.action}
+            content={shown.content}
+            actions={shown.actions}
+            hideTitle={hideTitle}
+            className="mt-2"
+          />
+        </div>
+      ) : null}
+    </Modal>
   );
 }

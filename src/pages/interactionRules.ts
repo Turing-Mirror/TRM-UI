@@ -4,6 +4,147 @@ import { ITEM_SWITCH_RULE, QUEUE_LIST_RULE } from "./motionTerms";
 /** 交互约定。「交互」页照这份数据渲染，下面的演示就是照这些约定做的。 */
 export const INTERACTION_RULES: Rule[] = [
 {
+  id: "errorPlacement",
+  title: {
+    "zh-CN": "报错的位置与形式",
+    "zh-TW": "報錯的位置與形式",
+    "en-US": "Error placement and form",
+    "ja-JP": "エラーの表示位置と形式",
+    "ko-KR": "오류 표시 위치와 형식",
+    "fr-FR": "Emplacement et forme des erreurs",
+    "es-ES": "Ubicación y forma de los errores",
+    "ru-RU": "Расположение и форма сообщений об ошибках",
+  },
+  lead: [
+    {
+      "zh-CN": "报错按影响范围选择呈现方式，不得把整块 ErrorNote 直接插入内容区而挤压页面布局。",
+      "zh-TW": "報錯依影響範圍選擇呈現方式，不得把整塊 ErrorNote 直接插入內容區而擠壓頁面佈局。",
+      "en-US": "Choose how an error is shown based on its scope. Never insert a full ErrorNote block into page content and push the layout down.",
+      "ja-JP": "エラーは影響範囲に応じて表示方法を選び、ErrorNote の塊を本文へ直接差し込んでレイアウトを押し下げない。",
+      "ko-KR": "오류는 영향 범위에 따라 표시 방식을 고르며, ErrorNote 블록을 페이지 본문에 직접 넣어 레이아웃을 밀어내지 않는다.",
+      "fr-FR": "Choisir l’affichage d’une erreur selon sa portée. Ne jamais insérer un bloc ErrorNote entier dans le contenu au risque de repousser la mise en page.",
+      "es-ES": "Elige cómo mostrar un error según su alcance. Nunca insertes un bloque ErrorNote completo en el contenido desplazando la disposición de la página.",
+      "ru-RU": "Выбирайте способ показа ошибки по её области действия. Не вставляйте целый блок ErrorNote в содержимое страницы, сдвигая макет.",
+    },
+  ],
+  list: [
+    {
+      "zh-CN": "右上角消息：与具体输入项无关的操作失败（例如加载社区、刷新列表、下载、网络或服务不可用、保存设置失败）使用 Notices，不改变页面布局。消息只写一句发生了什么，自动收回用 tip；需要详情、复制完整错误或求助时，使用常驻通知（notify.error），点开后在弹窗中显示完整的 ErrorNote。",
+      "zh-TW": "右上角訊息：與具體輸入項無關的操作失敗（例如載入社群、重新整理清單、下載、網路或服務無法使用、儲存設定失敗）使用 Notices，不改變頁面佈局。訊息只寫一句發生了什麼，自動收回用 tip；需要詳情、複製完整錯誤或求助時，使用常駐通知（notify.error），點開後在彈窗中顯示完整的 ErrorNote。",
+      "en-US": "Top-right notices: operations unrelated to a specific input (such as loading the community, refreshing a list, downloads, network or service outages, or failing to save settings) use Notices without shifting the page layout. State what happened in one sentence using tip; when details, copying the full error, or help actions are needed, use a persistent notice (notify.error) that opens the full ErrorNote in a dialog.",
+      "ja-JP": "右上の通知：特定の入力欄に関係しない操作の失敗（コミュニティの読み込み、一覧の更新、ダウンロード、ネットワークやサービスの利用不可、設定の保存失敗など）には Notices を使い、画面レイアウトを変えない。起きた事実だけを一文で示す場合は自動で閉じる tip を使い、詳細、全文コピー、サポート案内が必要な場合は常駐通知（notify.error）を使ってクリック時にダイアログで ErrorNote の全文を表示する。",
+      "ko-KR": "오른쪽 위 알림: 특정 입력 항목과 무관한 작업 실패(커뮤니티 불러오기, 목록 새로고침, 다운로드, 네트워크 또는 서비스 장애, 설정 저장 실패 등)에는 페이지 레이아웃을 바꾸지 않는 Notices를 사용한다. 발생한 일만 한 문장으로 알릴 때는 자동으로 닫히는 tip을 쓰고, 상세 내용이나 전체 오류 복사, 도움말이 필요하면 상주 알림(notify.error)을 사용해 클릭 시 대화 상자에서 전체 ErrorNote를 보여 준다.",
+      "fr-FR": "Notifications en haut à droite : les échecs sans lien avec un champ précis (chargement de la communauté, actualisation d’une liste, téléchargement, indisponibilité du réseau ou du service, échec d’enregistrement des réglages) utilisent Notices sans modifier la mise en page. Utiliser tip pour une phrase simple ; lorsqu’il faut des détails, la copie complète de l’erreur ou une aide, utiliser une notification persistante (notify.error) qui ouvre ErrorNote dans une boîte de dialogue.",
+      "es-ES": "Notificaciones en la esquina superior derecha: los fallos ajenos a un campo concreto (cargar la comunidad, actualizar una lista, descargas, falta de red o de servicio, fallo al guardar ajustes) usan Notices sin alterar la disposición de la página. Usa tip para indicar en una sola frase qué ocurrió; cuando hagan falta detalles, copiar el error completo o pedir ayuda, usa una notificación persistente (notify.error) que abra el contenido completo de ErrorNote en un cuadro de diálogo.",
+      "ru-RU": "Уведомления в правом верхнем углу: сбои операций, не связанных с конкретным полем ввода (загрузка сообщества, обновление списка, загрузка файлов, недоступность сети или службы, ошибка сохранения настроек), выводятся через Notices и не меняют макет страницы. Для одной фразы используйте автоматически скрывающийся tip; если нужны подробности, копирование полной ошибки или помощь, используйте постоянное уведомление (notify.error), открывающее полный ErrorNote в диалоге.",
+    },
+    {
+      "zh-CN": "弹窗：阻断当前任务、需要用户按步骤处理的错误（例如引擎或运行环境缺失、训练或转换中途失败、安装失败），直接使用 ErrorDialog 在弹窗中呈现 ErrorNote。",
+      "zh-TW": "彈窗：阻斷目前任務、需要使用者依步驟處理的錯誤（例如引擎或執行環境缺失、訓練或轉換中途失敗、安裝失敗），直接使用 ErrorDialog 在彈窗中呈現 ErrorNote。",
+      "en-US": "Dialog: errors that block the current task and require step-by-step action (such as a missing engine or runtime environment, a failed training or conversion run, or an installation failure) open directly in ErrorDialog.",
+      "ja-JP": "ダイアログ：現在の作業を中断し、利用者が手順に沿って対処する必要があるエラー（エンジンや実行環境の不足、学習や変換の途中失敗、インストール失敗など）は、ErrorDialog で直接モーダル表示する。",
+      "ko-KR": "대화 상자: 현재 작업을 중단시키고 사용자가 단계별로 처리해야 하는 오류(엔진 또는 실행 환경 누락, 학습이나 변환 도중 실패, 설치 실패 등)는 ErrorDialog로 바로 표시한다.",
+      "fr-FR": "Boîte de dialogue : les erreurs qui bloquent la tâche en cours et demandent une intervention étape par étape (moteur ou environnement d’exécution manquant, échec en cours d’entraînement ou de conversion, échec d’installation) s’affichent directement dans ErrorDialog.",
+      "es-ES": "Cuadro de diálogo: los errores que bloquean la tarea actual y requieren seguir pasos para resolverlos (falta del motor o del entorno de ejecución, fallo durante el entrenamiento o la conversión, fallo de instalación) se muestran directamente con ErrorDialog.",
+      "ru-RU": "Диалоговое окно: ошибки, блокирующие текущую задачу и требующие пошаговых действий пользователя (отсутствие движка или среды выполнения, сбой во время обучения или преобразования, ошибка установки), показываются напрямую в ErrorDialog.",
+    },
+    {
+      "zh-CN": "页内：只限两种情况。表单某一项填写有误时，紧贴该项显示；列表中某一行自身的状态（例如某个下载项失败），显示在该行内。",
+      "zh-TW": "頁內：只限兩種情況。表單某一項填寫有誤時，緊貼該項顯示；清單中某一列自身的狀態（例如某個下載項失敗），顯示在該列內。",
+      "en-US": "Inline: limited strictly to two cases. Show a form field validation error directly beside that field, and show an individual list item’s own status (such as a failed download row) inside that row.",
+      "ja-JP": "ページ内：次の二種類に限る。フォームの特定項目の入力誤りはその項目のすぐ近くに表示し、一覧内の個別行の状態（特定のダウンロード項目の失敗など）はその行の中に表示する。",
+      "ko-KR": "페이지 내: 두 가지 경우로 제한한다. 양식의 특정 항목 입력 오류는 해당 항목 바로 아래에 표시하고, 목록의 개별 행 상태(예: 특정 다운로드 항목 실패)는 그 행 안에 표시한다.",
+      "fr-FR": "Dans la page : limité à deux cas uniquement. Une erreur de saisie dans un formulaire s’affiche au plus près du champ concerné ; l’état propre à une ligne d’une liste (par exemple l’échec d’un téléchargement) s’affiche dans cette ligne.",
+      "es-ES": "En la página: limitado estrictamente a dos casos. El error de validación de un campo de formulario se muestra junto a ese campo, y el estado propio de una fila de lista (por ejemplo, un elemento de descarga fallido) se muestra dentro de esa fila.",
+      "ru-RU": "На странице: допускается только в двух случаях. Ошибка заполнения поля формы выводится вплотную к этому полю, а собственное состояние отдельной строки списка (например, сбой конкретной загрузки) отображается внутри самой строки.",
+    },
+    {
+      "zh-CN": "文案：遵守「文案」页规则，只说发生了什么和用户该怎么做，技术细节进详情和日志。能判断原因时说清原因（例如服务返回 5xx 时说明服务暂时不可用，请稍后再试），不写「软件未能识别具体原因」这类没有信息的话，删掉读者已知或复述可见行为的句子。使用正式书面语，不用表情符号，不用分割线、分隔点和破折号拼凑。",
+      "zh-TW": "文案：遵守「文案」頁規則，只說發生了什麼和使用者該怎麼做，技術細節進詳情和日誌。能判斷原因時說清原因（例如服務傳回 5xx 時說明服務暫時無法使用，請稍後再試），不寫「軟體未能辨識具體原因」這類沒有資訊的話，刪掉讀者已知或複述可見行為的句子。使用正式書面語，不用表情符號，不用分隔線、分隔點和破折號拼湊。",
+      "en-US": "Copy: follow the Copy page rules. State only what happened and what to do next, and put technical details in the expandable details and logs. State the cause when known (for example, on a 5xx response say the service is temporarily unavailable and ask the user to try again later); never write empty phrases such as “the app could not identify the cause”, and cut sentences that repeat what is already visible. Use formal prose without emojis, dividers, middle dots, or dashes.",
+      "ja-JP": "文章：「文章」ページの規則に従い、何が起きたかと次に取るべき行動だけを述べ、技術的な詳細は詳細欄とログへ入れる。原因を判別できるときは明記し（例：5xx 応答ではサービスが一時的に利用できない旨と再試行を案内する）、「原因を特定できませんでした」のような情報のない文や、見れば分かる操作の言い換えは省く。絵文字や区切り線、中黒、ダッシュでの連結は使わず、整った書き言葉で記す。",
+      "ko-KR": "문구: ‘문구’ 페이지 규칙을 따라 발생한 사실과 사용자가 해야 할 일만 적고 기술 세부 사항은 상세 영역과 로그에 넣는다. 원인을 알 수 있으면 분명히 밝히고(예: 5xx 응답이면 서비스를 일시적으로 이용할 수 없으니 잠시 후 다시 시도하라고 안내), ‘원인을 파악하지 못했습니다’ 같은 의미 없는 문장이나 화면에 보이는 동작을 되풀이하는 문장은 지운다. 이모지와 구분선, 가운뎃점, 줄표 연결 없이 격식 있는 문어체로 쓴다.",
+      "fr-FR": "Texte : suivre les règles de la page Texte. Indiquer uniquement ce qui s’est passé et la marche à suivre, et placer les détails techniques dans la section de détail et les journaux. Préciser la cause lorsqu’elle est connue (par exemple, en cas de réponse 5xx, indiquer que le service est temporairement indisponible et inviter à réessayer plus tard) ; éviter les formules vides comme « impossible d’identifier la cause » et supprimer ce qui répète l’interface visible. Employer un style formel, sans émoticônes, filets, points médians ni tirets.",
+      "es-ES": "Textos: sigue las reglas de la página Texto. Indica solo qué ocurrió y qué debe hacer el usuario; lleva los detalles técnicos al bloque desplegable y a los registros. Señala la causa cuando se conozca (por ejemplo, ante una respuesta 5xx indica que el servicio no está disponible temporalmente y pide reintentar más tarde); evita frases vacías como «no se pudo identificar la causa» y elimina frases que repitan lo que ya es visible. Usa prosa formal sin emojis, líneas divisoras, puntos medios ni guiones.",
+      "ru-RU": "Тексты: соблюдайте правила страницы «Тексты». Сообщайте только о том, что произошло и что делать дальше, а технические сведения выносите в подробности и журнал. Если причина известна, назовите её прямо (например, при ответе 5xx укажите, что служба временно недоступна, и предложите повторить попытку позже); не пишите пустых фраз вроде «не удалось определить причину» и убирайте повторение видимых действий. Используйте официальный письменный стиль без эмодзи, разделительных линий, точек и тире.",
+    },
+  ],
+  examples: [
+    {
+      pairs: {
+        "zh-CN": [
+          "加载社区失败时，把整块 ErrorNote 插在筛选栏和卡片之间，把下方内容往下挤。",
+          "使用右上角常驻通知（notify.error）说明服务暂时不可用，点开后在弹窗中显示完整的 ErrorNote，不改变页面布局。",
+        ],
+        "zh-TW": [
+          "載入社群失敗時，把整塊 ErrorNote 插在篩選列與卡片之間，把下方內容往下擠。",
+          "使用右上角常駐通知（notify.error）說明服務暫時無法使用，點開後在彈窗中顯示完整的 ErrorNote，不改變頁面佈局。",
+        ],
+        "en-US": [
+          "Insert a full ErrorNote block between the filter bar and cards when loading the community fails, pushing the cards down.",
+          "Show a persistent top-right notice (notify.error) stating that the service is temporarily unavailable; clicking it opens the full ErrorNote in a dialog without changing the page layout.",
+        ],
+        "ja-JP": [
+          "コミュニティの読み込みに失敗したとき、絞り込み欄とカードの間に ErrorNote の塊を差し込み、下のカードを押し下げる。",
+          "右上の常駐通知（notify.error）でサービスが一時的に利用できない旨を示し、クリックするとダイアログで ErrorNote の全文を開き、ページレイアウトを変えない。",
+        ],
+        "ko-KR": [
+          "커뮤니티 불러오기에 실패했을 때 필터 바와 카드 사이에 ErrorNote 블록을 끼워 넣어 아래 카드를 밀어낸다.",
+          "오른쪽 위 상주 알림(notify.error)으로 서비스가 일시적으로 불가함을 알리고, 클릭 시 대화 상자에서 전체 ErrorNote를 열어 페이지 레이아웃을 유지한다.",
+        ],
+        "fr-FR": [
+          "Insérer un bloc ErrorNote entier entre la barre de filtres et les cartes lors d’un échec de chargement, en repoussant les cartes vers le bas.",
+          "Afficher une notification persistante en haut à droite (notify.error) indiquant que le service est temporairement indisponible ; un clic ouvre ErrorNote dans une boîte de dialogue sans modifier la mise en page.",
+        ],
+        "es-ES": [
+          "Insertar un bloque ErrorNote completo entre la barra de filtros y las tarjetas cuando falla la carga de la comunidad, empujando las tarjetas hacia abajo.",
+          "Mostrar una notificación persistente en la esquina superior derecha (notify.error) indicando que el servicio no está disponible temporalmente; al pulsarla se abre el ErrorNote completo en un diálogo sin cambiar el diseño.",
+        ],
+        "ru-RU": [
+          "При ошибке загрузки сообщества вставлять целый блок ErrorNote между панелью фильтров и карточками, сдвигая карточки вниз.",
+          "Показать постоянное уведомление в правом верхнем углу (notify.error) о временной недоступности службы; нажатие открывает полный ErrorNote в диалоге, не меняя макет страницы.",
+        ],
+      },
+    },
+    {
+      pairs: {
+        "zh-CN": [
+          "社区资源操作未能完成。软件未能识别具体原因。",
+          "社区服务暂时不可用，请稍后再试。",
+        ],
+        "zh-TW": [
+          "社群資源操作未能完成。軟體未能辨識具體原因。",
+          "社群服務暫時無法使用，請稍後再試。",
+        ],
+        "en-US": [
+          "The community resource action could not be completed. The app could not identify the cause.",
+          "The community service is temporarily unavailable. Please try again later.",
+        ],
+        "ja-JP": [
+          "コミュニティリソースの操作を完了できませんでした。原因を特定できませんでした。",
+          "コミュニティサービスは一時的に利用できません。しばらくしてからもう一度お試しください。",
+        ],
+        "ko-KR": [
+          "커뮤니티 리소스 작업을 완료하지 못했습니다. 구체적인 원인을 파악하지 못했습니다.",
+          "커뮤니티 서비스를 일시적으로 이용할 수 없습니다. 잠시 후 다시 시도하십시오.",
+        ],
+        "fr-FR": [
+          "L’opération sur les ressources communautaires n’a pas pu aboutir. Le logiciel n’a pas pu identifier la cause précise.",
+          "Le service communautaire est temporairement indisponible. Veuillez réessayer plus tard.",
+        ],
+        "es-ES": [
+          "No se pudo completar la operación de recursos de la comunidad. La aplicación no pudo identificar el motivo concreto.",
+          "El servicio de la comunidad no está disponible temporalmente. Inténtelo de nuevo más tarde.",
+        ],
+        "ru-RU": [
+          "Не удалось выполнить операцию с ресурсами сообщества. Программа не смогла определить точную причину.",
+          "Служба сообщества временно недоступна. Повторите попытку позже.",
+        ],
+      },
+    },
+  ],
+},
+{
   "id": "sliderNumberEntry",
   "title": {
     "zh-CN": "双击数字可直接输入，按 Enter 或移开焦点确认，按 Esc 取消。",

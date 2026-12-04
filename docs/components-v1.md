@@ -420,3 +420,14 @@ Enter 与发送按钮调用 `onSend`；Shift + Enter 换行，输入法确认不
 `CatalogCover` 接收按优先级排列的图片地址，加载失败时尝试下一张。封面保留完整图片，发布标记、附加标记和下载进度由调用方提供。
 
 `TransferProgress` 显示当前步骤、速度、进度、已传输量和用时。调用方在没有可用比例时省略 `percent`，例如等待连接时。产品负责下载任务和重试提示。
+
+## 报错通知与弹窗
+
+| 导出 | 参数 |
+| --- | --- |
+| `ErrorDialog` / `ErrorDialogProps` | `open`、`onClose`、`title?`、`width?`（默认 500）、`text?`、`content?`、`action?`、`actions?`。 |
+| `useNotify().error` / `NoticeErrorInput` | `title?`、`summary?`、`icon?`（默认 `"alert"`）、`dialogTitle?`、`width?`、`content?`、`error?`、`action?`、`actions?`；返回通知 id。 |
+| `useNotify().closeError` | 关闭由 `notify.error` 打开的详情弹窗。 |
+| `Field.error` | 可选 `string`，表单某一项填写有误时紧贴控件下方显示，出现与收起均带 `Collapse` 过渡。 |
+
+与具体输入项无关的操作失败，简单结果用 `notify.tip`，需要原因、步骤、复制完整错误或求助时用 `notify.error` 发出常驻通知，点开后由 `<Notices />` 内的 `ErrorDialog` 呈现完整的 `ErrorNote`，不改变页面布局。阻断当前任务且需按步骤处理的错误直接使用 `ErrorDialog`。`ErrorNote` 展开与收起技术详情使用 `Collapse` 过渡，规则见 `src/pages/interactionRules.ts` 的 `errorPlacement`。

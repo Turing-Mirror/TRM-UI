@@ -1,11 +1,16 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it } from "vitest";
-import { act } from "react";
-import { mount, type Mounted } from "../test/dom";
-import { ErrorNote } from "./ErrorNote";
+import { afterEach, expect, it, vi } from "vitest";
+import { act, useState } from "react";
+import { mount, pressKey, type Mounted } from "../test/dom";
+import { ErrorDialog, ErrorNote } from "./ErrorNote";
+import { FLOW_MS } from "./motion";
+import { OUT_MS } from "./overlay";
 
 let view: Mounted;
-afterEach(() => view?.unmount());
+afterEach(() => {
+  view?.unmount();
+  vi.useRealTimers();
+});
 
 it("keeps the raw text layout when nothing was diagnosed", () => {
   view = mount(<ErrorNote text={"first line\nsecond line"} />);
@@ -38,4 +43,45 @@ it("explains in place when an action fails", async () => {
     await Promise.resolve();
   });
   expect(document.querySelectorAll("p").length).toBeGreaterThan(1);
+});
+
+it("keeps detail mounted until the collapse transition ends when closing", () => {
+  vi.useFakeTimers();
+  view = mount(<ErrorNote content={{ title: "Failed.", detail: "HTTP 503" }} />);
+  const toggle = document.querySelector("button")!;
+  act(() => toggle.click());
+  expect(document.body.textContent).toContain("HTTP 503");
+
+  act(() => toggle.click());
+  expect(document.body.textContent).toContain("HTTP 503");
+
+  act(() => vi.advanceTimersByTime(FLOW_MS));
+  expect(document.body.textContent).not.toContain("HTTP 503");
+});
+
+it("ErrorDialog avoids duplicating the heading and preserves content during exit", () => {
+  vi.useFakeTimers();
+  function Harness() {
+    const [open, setOpen] = useState(true);
+    return (
+      <ErrorDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        content={open ? { title: "Training stopped.", cause: "Out of graphics memory.", detail: "CUDA OOM" } : null}
+      />
+    );
+  }
+  view = mount(<Harness />);
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.querySelector("h2")?.textContent).toBe("Training stopped.");
+  // Title is shown once in the dialog heading and not repeated in ErrorNote.
+  expect(dialog.textContent?.match(/Training stopped\./g)).toHaveLength(1);
+  expect(dialog.textContent).toContain("Out of graphics memory.");
+
+  pressKey(document.body, "Escape");
+  // Stays visible with the last content while Modal runs its exit transition.
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Out of graphics memory.");
+
+  act(() => vi.advanceTimersByTime(OUT_MS));
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
 });

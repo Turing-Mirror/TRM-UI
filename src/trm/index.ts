@@ -83,7 +83,7 @@ export { Tag, Meta, Mark, Bar, Section, DocSection, DocBody, IconBtn, Empty, Tab
 export { Modal, Drawer, usePresence, useLatest, OUT_MS } from "./components/overlay";
 export { Popover, PopoverOwner, Menu, MenuBtn, useMenu, Dropdown, PromptDialog, anchorOf, type Anchor, type MenuItem } from "./components/Menu";
 export { Calendar, dayKey, useAnchoredPop } from "./components/Calendar";
-export { NoticeProvider, useNotify, Notices, NOTICE_OUT_MS, type Notice, type NoticeInput } from "./components/Notices";
+export { NoticeProvider, useNotify, Notices, NOTICE_OUT_MS, type Notice, type NoticeInput, type NoticeErrorInput } from "./components/Notices";
 export {
   AppBar, Sidebar, SidebarBrand, SidebarItem, SidebarSwitch, SidebarStatus, type SidebarStatusProps, SidebarHead, SidebarHeadBtn, ActivityRow, SIDEBAR_W,
 } from "./components/Sidebar";
@@ -98,8 +98,8 @@ export { SidePanel, PanelToggle, useSidePanel, type PanelState } from "./compone
 export { Comments, Avatar, type CommentItem, type Verdict } from "./components/Comments";
 export { Wizard, WizardPill, type WizardStep, type WizardNotice } from "./components/Wizard";
 export { Nudge } from "./components/Nudge";
-export { ErrorNote, splitErrorText } from "./components/ErrorNote";
-export type { ErrorNoteAction, ErrorNoteContent } from "./components/ErrorNote";
+export { ErrorNote, ErrorDialog, splitErrorText } from "./components/ErrorNote";
+export type { ErrorNoteAction, ErrorNoteContent, ErrorDetail, ErrorDialogProps } from "./components/ErrorNote";
 export { Ring, type RingSegment } from "./components/Ring";
 export { useSnapDrag, type SnapPos } from "./lib/snapDrag";
 

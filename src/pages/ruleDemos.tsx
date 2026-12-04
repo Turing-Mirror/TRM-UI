@@ -2,6 +2,8 @@ import { useRef, useState, type ReactNode } from "react";
 import { WebShellDemo } from "./WebShellDemo";
 import {
   Btn,
+  ErrorDialog,
+  Field,
   Filters,
   FlowList,
   HelpMark,
@@ -15,6 +17,7 @@ import {
   Row,
   RowGroup,
   Switch,
+  TextInput,
   Toggle,
   anchorOf,
   hoverInk,
@@ -22,6 +25,7 @@ import {
   useDir,
   useI18n,
   useLatest,
+  useNotify,
   usePresence,
   type Anchor,
   type HoverStyle,
@@ -33,6 +37,7 @@ import {
  * 错误示范是故意照错的写法做的，只用在这一页。
  */
 export const RULE_DEMOS: Record<string, () => ReactNode> = {
+  errorPlacement: ErrorPlacementDemo,
   webShell: () => <Pair wrong={<WebShellDemo desktop compact />} right={<WebShellDemo compact />} />,
   settingSwitch: SettingSwitchDemo,
   iconBtn: IconBtnDemo,
@@ -43,6 +48,105 @@ export const RULE_DEMOS: Record<string, () => ReactNode> = {
   arrow: ArrowDemo,
   paging: PagingDemo,
 };
+
+function ErrorPlacementDemo() {
+  const { t } = useI18n();
+  const notify = useNotify();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [port, setPort] = useState("70000");
+  const portNum = Number(port);
+  const portError =
+    !port.trim() || !Number.isInteger(portNum) || portNum < 1024 || portNum > 65535
+      ? t("demo.errPlace.portError")
+      : "";
+
+  const openErrorNotice = () => {
+    notify.error({
+      title: t("demo.errPlace.noticeTitle"),
+      content: {
+        title: t("demo.errPlace.noticeTitle"),
+        cause: t("demo.errPlace.noticeCause"),
+        steps: [t("demo.errPlace.noticeStep1"), t("demo.errPlace.noticeStep2")],
+        detail: "HTTP 503 Service Unavailable\nGET /api/community/models",
+      },
+      actions: [
+        {
+          label: t("demo.errPlace.noticeRetry"),
+          run: () => {
+            notify.closeError();
+            notify.tip(t("demo.errPlace.noticeRetried"));
+          },
+        },
+      ],
+    });
+  };
+
+  return (
+    <>
+      <div className="bg-[var(--group)] rounded-[var(--r)] px-5 py-4 mb-3 flex flex-col gap-5">
+        <div>
+          <div className="text-[11.5px] text-[var(--meta)] mb-2.5">{t("demo.errPlace.notices")}</div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Btn onClick={() => notify.tip(t("demo.errPlace.tipMsg"))}>{t("demo.errPlace.tipBtn")}</Btn>
+            <Btn onClick={openErrorNotice}>{t("demo.errPlace.noticeBtn")}</Btn>
+            <Btn onClick={() => setDialogOpen(true)}>{t("demo.errPlace.dialogBtn")}</Btn>
+          </div>
+        </div>
+        <div className="grid gap-x-6 gap-y-5 min-[900px]:grid-cols-2">
+          <div className="min-w-0">
+            <div className="text-[11.5px] text-[var(--meta)] mb-2.5">{t("demo.errPlace.inlineField")}</div>
+            <Field
+              label={t("demo.errPlace.portLabel")}
+              error={portError}
+              control={
+                <TextInput
+                  value={port}
+                  onChange={setPort}
+                  invalid={Boolean(portError)}
+                  aria-label={t("demo.errPlace.portLabel")}
+                  className="max-w-[200px]"
+                />
+              }
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="text-[11.5px] text-[var(--meta)] mb-2.5">{t("demo.errPlace.inlineRow")}</div>
+            <div className="rounded-[var(--rs)] bg-[var(--surface)] px-3.5 py-1">
+              <div className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] leading-snug">hubert_base.pt</div>
+                  <p className="m-0 mt-1 text-[12.5px] text-[var(--meta)] leading-relaxed">{t("demo.errPlace.rowDone")}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] leading-snug">rmvpe.pt</div>
+                  <p role="alert" className="m-0 mt-1 text-[12.5px] text-[var(--danger-text)] leading-relaxed">
+                    {t("demo.errPlace.rowFailed")}
+                  </p>
+                </div>
+                <Btn className="shrink-0" onClick={() => notify.tip(t("demo.errPlace.rowRetried"))}>
+                  {t("demo.errPlace.rowRetry")}
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ErrorDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        content={{
+          title: t("demo.inter.errTitle"),
+          cause: t("demo.inter.errCause"),
+          steps: [t("demo.inter.errStep1"), t("demo.inter.errStep2"), t("demo.inter.errStep3")],
+          detail: "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 326.00 MiB.",
+        }}
+        actions={[{ label: t("demo.inter.errAction"), run: () => setDialogOpen(false) }]}
+      />
+    </>
+  );
+}
 
 function SettingSwitchDemo() {
   const { t } = useI18n();

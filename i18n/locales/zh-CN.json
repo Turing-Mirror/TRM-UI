@@ -690,6 +690,27 @@
       "count": "共 {n} 个",
       "from": "引入：{v}",
       "none": "没有找到相关的模块"
+    },
+    "errPlace": {
+      "notices": "右上角消息与阻断弹窗",
+      "tipBtn": "一句提示",
+      "tipMsg": "保存设置失败，请稍后重试。",
+      "noticeBtn": "常驻错误通知",
+      "noticeTitle": "社区列表加载失败",
+      "noticeCause": "社区服务暂时不可用，请稍后再试。",
+      "noticeStep1": "稍后重新加载社区列表。",
+      "noticeStep2": "仍然失败时，复制完整错误并在反馈页提交。",
+      "noticeRetry": "重新加载",
+      "noticeRetried": "已重新请求社区列表。",
+      "dialogBtn": "阻断弹窗",
+      "inlineField": "表单项报错",
+      "portLabel": "服务端口",
+      "portError": "端口号须在 1024 至 65535 之间。",
+      "inlineRow": "列表行报错",
+      "rowDone": "已完成",
+      "rowFailed": "连接超时，下载未能完成。",
+      "rowRetry": "重试",
+      "rowRetried": "已重新加入下载队列。"
     }
   }
 }
