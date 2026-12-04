@@ -21,6 +21,8 @@ export const NOTICE_OUT_MS = 620;
 
 export type Notice = {
   id: string;
+  /** 可选去重键：相同 key 的常驻通知原地替换，不叠出多条。 */
+  key?: string;
   kind: "tip" | "notice";
   title: string;
   text?: string;
@@ -36,6 +38,8 @@ export type Notice = {
 export type NoticeInput = Omit<Notice, "id" | "kind" | "at" | "leaving">;
 
 export type NoticeErrorInput = {
+  /** 可选去重键：相同 key 的新报错原地替换现有通知。 */
+  key?: string;
   /** 通知标题；缺省取报错首行（content.title 或 error 首行）。 */
   title?: string;
   /** 通知副文；缺省取 content.cause。 */
@@ -84,19 +88,55 @@ const ApiCtx = createContext<Api | null>(null);
 
 export function NoticeProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Notice[]>([]);
+  const listRef = useRef<Notice[]>([]);
   const [errorModal, setErrorModal] = useState<ErrorModalState | null>(null);
   const seq = useRef(0);
 
+  const commit = useCallback((next: Notice[]) => {
+    listRef.current = next;
+    setList(next);
+  }, []);
+
   // 先标为收回，放完动画再去掉
-  const dismiss = useCallback((id: string) => {
-    setList((l) => l.map((n) => (n.id === id ? { ...n, leaving: true } : n)));
-    window.setTimeout(() => setList((l) => l.filter((n) => n.id !== id)), NOTICE_OUT_MS);
-  }, []);
-  const push = useCallback((n: Omit<Notice, "id" | "at">) => {
-    const id = `notice-${++seq.current}`;
-    setList((l) => [{ ...n, id, at: Date.now() }, ...l]);
-    return id;
-  }, []);
+  const dismiss = useCallback(
+    (id: string) => {
+      const target = listRef.current.find((n) => n.id === id);
+      if (!target || target.leaving) return;
+      commit(listRef.current.map((n) => (n.id === id ? { ...n, leaving: true } : n)));
+      window.setTimeout(() => commit(listRef.current.filter((n) => n.id !== id)), NOTICE_OUT_MS);
+    },
+    [commit],
+  );
+  const push = useCallback(
+    (n: Omit<Notice, "id" | "at">) => {
+      const current = listRef.current;
+      if (n.kind === "notice") {
+        if (n.key) {
+          const idx = current.findIndex((item) => !item.leaving && item.kind === "notice" && item.key === n.key);
+          if (idx !== -1) {
+            const existing = current[idx];
+            const next = current.slice();
+            next[idx] = { ...n, id: existing.id, at: Date.now() };
+            commit(next);
+            return existing.id;
+          }
+        } else {
+          const dup = current.find(
+            (item) =>
+              !item.leaving &&
+              item.kind === "notice" &&
+              item.title === n.title &&
+              (item.text ?? "") === (n.text ?? ""),
+          );
+          if (dup) return dup.id;
+        }
+      }
+      const id = `notice-${++seq.current}`;
+      commit([{ ...n, id, at: Date.now() }, ...current]);
+      return id;
+    },
+    [commit],
+  );
   const closeError = useCallback(() => setErrorModal(null), []);
   const api = useMemo<Api>(
     () => ({
@@ -112,6 +152,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
         const content = n.content ?? (n.error ? undefined : title ? { title } : undefined);
         const dialogTitle = n.dialogTitle ?? (!n.content && n.error ? n.title : undefined);
         return push({
+          key: n.key,
           kind: "notice",
           title,
           text: summary,
@@ -131,11 +172,13 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
       closeError,
       dismiss,
       clear: () => {
-        setList((l) => l.map((n) => ({ ...n, leaving: true })));
-        window.setTimeout(() => setList([]), NOTICE_OUT_MS);
+        const ids = new Set(listRef.current.map((n) => n.id));
+        if (!ids.size) return;
+        commit(listRef.current.map((n) => ({ ...n, leaving: true })));
+        window.setTimeout(() => commit(listRef.current.filter((n) => !ids.has(n.id))), NOTICE_OUT_MS);
       },
     }),
-    [push, dismiss, closeError],
+    [push, dismiss, closeError, commit],
   );
   return (
     <ApiCtx.Provider value={api}>

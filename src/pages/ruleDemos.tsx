@@ -62,6 +62,7 @@ function ErrorPlacementDemo() {
 
   const openErrorNotice = () => {
     notify.error({
+      key: "demo-community-load",
       title: t("demo.errPlace.noticeTitle"),
       content: {
         title: t("demo.errPlace.noticeTitle"),

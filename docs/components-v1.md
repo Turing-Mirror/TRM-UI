@@ -426,8 +426,9 @@ Enter 与发送按钮调用 `onSend`；Shift + Enter 换行，输入法确认不
 | 导出 | 参数 |
 | --- | --- |
 | `ErrorDialog` / `ErrorDialogProps` | `open`、`onClose`、`title?`、`width?`（默认 500）、`text?`、`content?`、`action?`、`actions?`。 |
-| `useNotify().error` / `NoticeErrorInput` | `title?`、`summary?`、`icon?`（默认 `"alert"`）、`dialogTitle?`、`width?`、`content?`、`error?`、`action?`、`actions?`；返回通知 id。 |
+| `useNotify().notice` / `NoticeInput` | `key?`、`title`、`text?`、`icon?`、`onOpen?`；返回通知 id。 |
+| `useNotify().error` / `NoticeErrorInput` | `key?`、`title?`、`summary?`、`icon?`（默认 `"alert"`）、`dialogTitle?`、`width?`、`content?`、`error?`、`action?`、`actions?`；返回通知 id。 |
 | `useNotify().closeError` | 关闭由 `notify.error` 打开的详情弹窗。 |
 | `Field.error` | 可选 `string`，表单某一项填写有误时紧贴控件下方显示，出现与收起均带 `Collapse` 过渡。 |
 
-与具体输入项无关的操作失败，简单结果用 `notify.tip`，需要原因、步骤、复制完整错误或求助时用 `notify.error` 发出常驻通知，点开后由 `<Notices />` 内的 `ErrorDialog` 呈现完整的 `ErrorNote`，不改变页面布局。阻断当前任务且需按步骤处理的错误直接使用 `ErrorDialog`。`ErrorNote` 展开与收起技术详情使用 `Collapse` 过渡，规则见 `src/pages/interactionRules.ts` 的 `errorPlacement`。
+与具体输入项无关的操作失败，简单结果用 `notify.tip`，需要原因、步骤、复制完整错误或求助时用 `notify.error` 发出常驻通知，点开后由 `<Notices />` 内的 `ErrorDialog` 呈现完整的 `ErrorNote`，不改变页面布局。`notify.error` 与 `notify.notice` 支持可选 `key`：相同 `key` 的新通知在原位替换现有通知并更新文字与详情，不重播滑入动效；未传 `key` 时，若已有相同标题与正文的常驻通知正在显示则不重复添加。阻断当前任务且需按步骤处理的错误直接使用 `ErrorDialog`。`ErrorNote` 展开与收起技术详情使用 `Collapse` 过渡，规则见 `src/pages/interactionRules.ts` 的 `errorPlacement`。
