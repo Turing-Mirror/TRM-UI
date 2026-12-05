@@ -2,7 +2,7 @@
   "name": "trm-ui",
   "private": false,
   "version": "1.0.0",
-  "description": "Turing Mirror shared React components, design tokens and interaction primitives",
+  "description": "Project TRM shared React components, design tokens and interaction primitives",
   "license": "MIT",
   "type": "module",
   "repository": {
