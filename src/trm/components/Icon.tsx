@@ -78,6 +78,7 @@ const PATHS = {
   online: "M3 12h3M18 12h3M10 8H9a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h1zM10 8h5a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-5",
   offline: "M2 12h2M20 12h2M8 8H7a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h1zM16 8h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1zM8 10h3M8 14h3",
   pause: "M8 5v14M16 5v14",
+  square: "M6.5 6.5h11v11h-11z",
   volume: "M4 9h4l5-4v14l-5-4H4zM16 8q4 4 0 8M18.5 5q7 7 0 14",
   volumeOff: "M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6",
   minus: "M5 12h14",

@@ -281,7 +281,7 @@ function Row({ n, onClose }: { n: Notice; onClose: () => void }) {
               ) : null}
               <div className={`min-w-0 flex-1 ${icon ? "" : "pl-0.5"}`}>
                 <div className="flex items-baseline gap-2">
-                  <span className={`min-w-0 flex-1 text-[13px] leading-snug ${tip ? "text-[var(--ink)]" : "font-medium text-[var(--ink)] truncate"}`}>{n.title}</span>
+                  <span className={`min-w-0 flex-1 text-[13px] leading-snug ${tip ? "text-[var(--ink)]" : "font-medium text-[var(--ink)] break-words"}`}>{n.title}</span>
                   {tip ? null : <span className="flex-none text-[11.5px] text-[var(--meta)]">{fresh ? t("ui.notice.now") : clock}</span>}
                 </div>
                 {n.text ? <div className="mt-0.5 text-[12.5px] text-[var(--ink-muted)] leading-snug">{n.text}</div> : null}
