@@ -1,6 +1,6 @@
 # TRM UI
 
-Shared component package and reference design system for the Turing Mirror family of desktop applications. **It contains no product code.**
+Shared component package and reference design system for the Project TRM family of desktop applications. **It contains no product code.**
 
 [中文](./README.md)
 
