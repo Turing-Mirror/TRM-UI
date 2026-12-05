@@ -57,6 +57,7 @@ export function Tooltip({
   triggerClassName = "inline-flex items-center shrink-0 align-middle",
   exitMs,
   disabled = false,
+  pinOnClick = false,
 }: {
   text: string;
   /** 触发提示的那个元素。整块都算悬停区。 */
@@ -67,6 +68,8 @@ export function Tooltip({
   exitMs?: number;
   /** Suppress the hint while the trigger's own panel is open. */
   disabled?: boolean;
+  /** 点击后钉住说明，点到别处才收。只给问号这类专门看说明的按钮用；操作按钮点完说明就该随鼠标离开而收起。 */
+  pinOnClick?: boolean;
 }) {
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
@@ -79,6 +82,8 @@ export function Tooltip({
   // 收起时放完收起动画再卸掉。
   const { mounted, leaving } = usePresence(open, exitMs);
   const leaveTimer = useRef<number | null>(null);
+  // 鼠标按下带来的聚焦不算「想看说明」，键盘走过来的才算。
+  const pointerFocus = useRef(false);
   const [pos, setPos] = useState<Pos | null>(null);
 
   const place = useCallback(() => {
@@ -143,13 +148,24 @@ export function Tooltip({
           leaveTimer.current = window.setTimeout(() => setHovered(false), 100);
         }}
         // 键盘走到这里也要看得到说明，不是只有鼠标用户配看。
-        onFocus={() => setFocused(true)}
+        onPointerDown={() => {
+          pointerFocus.current = true;
+        }}
+        onKeyDown={() => {
+          pointerFocus.current = false;
+        }}
+        onFocus={() => {
+          if (pinOnClick || !pointerFocus.current) setFocused(true);
+        }}
         onBlur={() => setFocused(false)}
         // 滚动/缩放关掉说明时只清状态、不清 DOM 焦点 —— 键盘用户的焦点不丢。
         // 但这样按钮还握着焦点，再点它 focus() 是 no-op、不会再发 focus 事件，
         // 说明就再也叫不回来（验收 C7）。点击落在触发体上就是「想看」，
         // 捕获阶段把聚焦态补回来；Escape/点到别处照常收。
-        onClickCapture={() => setFocused(true)}
+        onClickCapture={() => {
+          if (pinOnClick || !pointerFocus.current) setFocused(true);
+          pointerFocus.current = false;
+        }}
       >
         {isValidElement(children) ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, {
           'aria-describedby': [children.props && (children.props as { 'aria-describedby'?: string })['aria-describedby'], open ? id : undefined].filter(Boolean).join(' ') || undefined,
@@ -190,7 +206,7 @@ export function Tooltip({
  */
 export function HelpMark({ title }: { title: string }) {
   return (
-    <Tooltip text={title}>
+    <Tooltip text={title} pinOnClick>
       <button
         type="button"
         aria-label={title}

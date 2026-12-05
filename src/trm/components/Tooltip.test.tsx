@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount, pressKey, tick, type Mounted } from "../test/dom";
 import { Toggle } from "./controls";
 import { HelpMark } from "./ui";
+import { Tooltip } from "./Tooltip";
 
 const TIP = "这一行说明文字";
 
@@ -126,6 +127,25 @@ describe("Toggle 里的小问号", () => {
     act(() => btn.click());
     await tick();
     expect(tooltipEl()).not.toBeNull();
+  });
+
+  it("用鼠标点操作按钮不钉住说明", async () => {
+    const m = mount(
+      <Tooltip text={TIP}>
+        <button type="button">播放</button>
+      </Tooltip>,
+    );
+    mounts.push(m);
+    const btn = m.container.querySelector("button") as HTMLElement;
+    const anchor = btn.parentElement as HTMLElement;
+    act(() => {
+      anchor.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      btn.focus();
+      btn.click();
+    });
+    await tick();
+    expect(document.activeElement).toBe(btn);
+    expect(tooltipEl()).toBeNull();
   });
 
   it("悬停文字区域不打开问号的说明", async () => {
