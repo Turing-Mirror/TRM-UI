@@ -136,6 +136,7 @@ export { CatalogCover } from "./components/CatalogCover";
 export { ThumbImage } from "./components/ThumbImage";
 export { CoverPlaceholder } from "./components/CoverPlaceholder";
 export { ART_COUNT, artOf, artInitial } from "./lib/art";
+export { languageName } from "./lib/languageName";
 export { THUMB_PX, useThumb, loadThumb, peekThumb, forgetThumb, thumbSupported } from "./lib/thumb";
 export { TransferProgress } from "./components/TransferProgress";
 export {
