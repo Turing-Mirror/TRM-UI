@@ -12,6 +12,7 @@ import { Empty, Filters, Tag, type Tone } from "./display";
 import { Icon } from "./Icon";
 import { Collapse, FlowList } from "./motion";
 import { hoverAccent, hoverInk, useHoverStyle } from "../lib/hoverStyle";
+import { Avatar } from "./Avatar";
 
 export type CommentItem = {
   id: string;
@@ -36,18 +37,6 @@ type Sort = "hot" | "new";
 const REPLIES_SHOWN = 2;
 
 /** 头像：名字的首字母，按名字取一种淡色。 */
-export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
-  const art = ([...name].reduce((h, c) => h + c.charCodeAt(0), 0) % 6) + 1;
-  return (
-    <span
-      aria-hidden
-      className="flex-none grid place-items-center rounded-full font-semibold text-[var(--ink-muted)]"
-      style={{ width: size, height: size, fontSize: size * 0.4, background: `linear-gradient(145deg, var(--art-${art}), var(--art-${(art % 6) + 1}))` }}
-    >
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
 
 export function Comments({
   items,

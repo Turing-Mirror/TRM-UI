@@ -407,7 +407,9 @@ Enter 与发送按钮调用 `onSend`；Shift + Enter 换行，输入法确认不
 
 ## 封面裁剪
 
-`ImageCropDialog` 提供封面选择、裁剪、预览和导出。调用方传入展示名称、`pickImage`、可选的 `loadInitialImage`，以及 `onSave` 和 `onClose`。图片回调返回可由浏览器读取的图片地址，选择取消时返回 `null`。`onSave` 收到 JPEG data URL。文件选择、写入和刷新模型清单由产品负责。
+`Avatar` 显示圆形头像。`src` 可读取时显示图片，没有图片或加载失败时显示名称首字。
+
+`ImageCropDialog` 提供封面选择、裁剪、预览和导出。调用方传入展示名称、`pickImage`、可选的 `loadInitialImage`，以及 `onSave` 和 `onClose`。图片回调返回可由浏览器读取的图片地址，选择取消时返回 `null`。`onSave` 收到 JPEG data URL。文件选择、写入和刷新模型清单由产品负责。`ratios` 限定可选比例，第一项为初始比例；只给一项时不显示比例选择，头像使用 `["1:1"]`。
 
 默认选区为 4:3，可切换至 1:1 或自由比例。预览按帧绘制，点击保存时才编码完整 JPEG。弹窗沿用 TRM UI 的焦点和 Esc 行为。
 

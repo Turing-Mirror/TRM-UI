@@ -95,7 +95,8 @@ export { useModalKeys } from "./hooks/useModalKeys";
 // 页内切换、页标题、面板、评论、分步引导、提示、报错、环形图、可拖动的浮动按钮
 export { PageTitle, TitleHost, TitleHostProvider, type TitleProps } from "./components/TitleSlot";
 export { SidePanel, PanelToggle, useSidePanel, type PanelState } from "./components/SidePanel";
-export { Comments, Avatar, type CommentItem, type Verdict } from "./components/Comments";
+export { Comments, type CommentItem, type Verdict } from "./components/Comments";
+export { Avatar } from "./components/Avatar";
 export { Wizard, WizardPill, type WizardStep, type WizardNotice } from "./components/Wizard";
 export { Nudge } from "./components/Nudge";
 export { ErrorNote, ErrorDialog, splitErrorText } from "./components/ErrorNote";
@@ -129,7 +130,7 @@ export {
   Workbench, WorkbenchItem, WorkbenchDetail,
   type WorkbenchProps, type WorkbenchItemProps, type WorkbenchDetailProps,
 } from "./components/Workbench";
-export { ImageCropDialog, type ImageCropDialogProps } from "./components/ImageCropDialog";
+export { ImageCropDialog, type CropRatio, type ImageCropDialogProps } from "./components/ImageCropDialog";
 export { ResourceDownloadRow, type ResourceDownloadRowProps } from "./components/ResourceDownloadRow";
 export { DownloadList, type DownloadListItem, type DownloadListProps, type DownloadListStatus } from "./components/DownloadList";
 export { CatalogCover } from "./components/CatalogCover";
