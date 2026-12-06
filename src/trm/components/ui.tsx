@@ -49,10 +49,13 @@ export function PageHead({
   sub,
   actions,
   back,
+  lead,
 }: {
   title: string;
   sub?: string;
   actions?: ReactNode;
+  /** 标题前的小图，例如作者头像。 */
+  lead?: ReactNode;
   /** 给出时标题前多一个返回箭头，用于从页内的下一层回到上一层。 */
   back?: () => void;
 }) {
@@ -72,6 +75,7 @@ export function PageHead({
               <Icon name="back" size={20} />
             </button>
           ) : null}
+          {lead}
           {title}
         </h2>
         {sub ? (
